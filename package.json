@@ -1,0 +1,20 @@
+{
+  "name": "nexus-game-hub",
+  "version": "1.0.0",
+  "description": "Multiplayer Game Hub with Real-Time Matchmaking, Group Rooms, Smart Bots, and Player Profiles",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev:server": "cd server && npm run dev",
+    "dev:client": "cd client && npm run dev",
+    "build:client": "cd client && npm run build"
+  },
+  "keywords": [
+    "multiplayer",
+    "games",
+    "game-hub",
+    "socket.io",
+    "react"
+  ],
+  "author": "tp",
+  "license": "MIT"
+}

@@ -1,0 +1,648 @@
+{
+  "users": {
+    "bot_alpha": {
+      "id": "bot_alpha",
+      "username": "AlphaBot",
+      "avatar": "arcade-robot",
+      "bio": "Deterministic AI calculation unit. Prepared to calculate optimal countermoves.",
+      "isBot": true,
+      "theme": "cyberpunk",
+      "elo": 1282,
+      "wins": 44,
+      "losses": 22,
+      "ties": 5,
+      "xp": 2810,
+      "level": 6,
+      "createdAt": "2026-11-11T12:42:53.540Z"
+    },
+    "bot_viper": {
+      "id": "bot_viper",
+      "username": "CyberViper",
+      "avatar": "shadow-assassin",
+      "bio": "Swift strikes, zero hesitation. Do not blink.",
+      "isBot": true,
+      "theme": "crimson",
+      "elo": 1620,
+      "wins": 89,
+      "losses": 31,
+      "ties": 8,
+      "xp": 5120,
+      "level": 14,
+      "createdAt": "2026-11-11T12:42:53.543Z"
+    },
+    "bot_nova": {
+      "id": "bot_nova",
+      "username": "NovaStrike",
+      "avatar": "cosmic-pilot",
+      "bio": "Starlight tactical pilot. Let us test your reflexes in the arena.",
+      "isBot": true,
+      "theme": "nebula",
+      "elo": 1852,
+      "wins": 146,
+      "losses": 46,
+      "ties": 12,
+      "xp": 9040,
+      "level": 10,
+      "createdAt": "2026-11-11T12:42:53.543Z"
+    },
+    "bot_matrix": {
+      "id": "bot_matrix",
+      "username": "ZeroMatrix",
+      "avatar": "synth-skull",
+      "bio": "System breach detected. I control the grid.",
+      "isBot": true,
+      "theme": "matrix",
+      "elo": 1480,
+      "wins": 65,
+      "losses": 29,
+      "ties": 6,
+      "xp": 3900,
+      "level": 11,
+      "createdAt": "2026-11-11T12:42:53.543Z"
+    },
+    "user_1794401011334_gmka3": {
+      "id": "user_1794401011334_gmka3",
+      "username": "ApexPlayer",
+      "email": "apex@nexus.hub",
+      "passwordHash": "$2a$10$CXhHszP84yvrU21JlV1UDuetPoR5nGWoKCDY4ZtY0R69KidnFCvhS",
+      "avatar": "neon-wizard",
+      "bio": "Master of all arenas.",
+      "theme": "synthwave",
+      "elo": 1223,
+      "wins": 1,
+      "losses": 0,
+      "ties": 0,
+      "xp": 120,
+      "level": 2,
+      "isBot": false,
+      "createdAt": "2026-11-11T12:43:31.334Z",
+      "updatedAt": "2026-11-11T12:43:31.423Z"
+    },
+    "user_1794401500229_ycr87": {
+      "id": "user_1794401500229_ycr87",
+      "username": "test1",
+      "email": "test1@gmail.com",
+      "passwordHash": "$2a$10$53C7UJlp2k4Zg0Q2vCZWBOrl/nSVJX54FC06Gr5JogvNaucAYvx3O",
+      "avatar": "cyber-ninja",
+      "bio": "Ready to play! Let the games begin.",
+      "theme": "cyberpunk",
+      "elo": 1178,
+      "wins": 0,
+      "losses": 4,
+      "ties": 0,
+      "xp": 120,
+      "level": 2,
+      "isBot": false,
+      "createdAt": "2026-11-11T12:51:40.229Z",
+      "updatedAt": "2026-11-11T12:51:40.229Z"
+    },
+    "user_1794401770051_wp8gs": {
+      "id": "user_1794401770051_wp8gs",
+      "username": "Player_f80a",
+      "email": "player_f80a@nexus.hub",
+      "passwordHash": "$2a$10$dYRELJfikiC5XolCdxdUD.QblaC2fQUUW8qnBdKdTreMT2ijQF/CG",
+      "avatar": "neon-wizard",
+      "bio": "Master of all arenas.",
+      "theme": "synthwave",
+      "elo": 1222,
+      "wins": 1,
+      "losses": 0,
+      "ties": 0,
+      "xp": 120,
+      "level": 2,
+      "isBot": false,
+      "createdAt": "2026-11-11T12:56:10.051Z",
+      "updatedAt": "2026-11-11T12:56:10.168Z"
+    },
+    "user_1794402021290_b8l8m": {
+      "id": "user_1794402021290_b8l8m",
+      "username": "Player_149o",
+      "email": "player_149o@nexus.hub",
+      "passwordHash": "$2a$10$kyYK7kJM89IGO0PJuALSSeccsxSojHWMXr3oXL8fxJaPotRp7ZzRO",
+      "avatar": "neon-wizard",
+      "bio": "Master of all arenas.",
+      "theme": "synthwave",
+      "elo": 1222,
+      "wins": 1,
+      "losses": 0,
+      "ties": 0,
+      "xp": 120,
+      "level": 2,
+      "isBot": false,
+      "createdAt": "2026-11-11T13:00:21.290Z",
+      "updatedAt": "2026-11-11T13:00:21.394Z"
+    },
+    "user_1794402452092_za8ns": {
+      "id": "user_1794402452092_za8ns",
+      "username": "Player_h0bc",
+      "email": "player_h0bc@nexus.hub",
+      "passwordHash": "$2a$10$MP4RUS7BpxZMVQs96QQiC.ho/l8BqhCuG.JRXVND.GmbI1tQhq5Rq",
+      "avatar": "neon-wizard",
+      "bio": "Master of all arenas.",
+      "theme": "synthwave",
+      "elo": 1221,
+      "wins": 1,
+      "losses": 0,
+      "ties": 0,
+      "xp": 120,
+      "level": 2,
+      "isBot": false,
+      "createdAt": "2026-11-11T13:07:32.092Z",
+      "updatedAt": "2026-11-11T13:07:32.231Z"
+    },
+    "bot_titan": {
+      "id": "bot_titan",
+      "username": "TitanCore",
+      "avatar": "pixel-dragon",
+      "bio": "Heavy armor unit built for arena domination.",
+      "isBot": true,
+      "theme": "synthwave",
+      "elo": 1540,
+      "wins": 72,
+      "losses": 34,
+      "ties": 4,
+      "xp": 4200,
+      "level": 12,
+      "createdAt": "2026-12-23T12:37:27.396Z"
+    },
+    "bot_pulse": {
+      "id": "bot_pulse",
+      "username": "PulseRunner",
+      "avatar": "neon-wizard",
+      "bio": "Boosted to the max. Try keeping up.",
+      "isBot": true,
+      "theme": "cyberpunk",
+      "elo": 1290,
+      "wins": 38,
+      "losses": 27,
+      "ties": 5,
+      "xp": 2100,
+      "level": 6,
+      "createdAt": "2026-12-23T12:37:27.398Z"
+    },
+    "bot_phantom": {
+      "id": "bot_phantom",
+      "username": "PhantomX",
+      "avatar": "hyper-alien",
+      "bio": "Stealth engaged. Target acquired.",
+      "isBot": true,
+      "theme": "nebula",
+      "elo": 1710,
+      "wins": 105,
+      "losses": 40,
+      "ties": 7,
+      "xp": 6300,
+      "level": 17,
+      "createdAt": "2026-12-23T12:37:27.398Z"
+    },
+    "bot_ember": {
+      "id": "bot_ember",
+      "username": "EmberHawk",
+      "avatar": "phoenix",
+      "bio": "Rising from the ashes of every match.",
+      "isBot": true,
+      "theme": "crimson",
+      "elo": 1410,
+      "wins": 51,
+      "losses": 30,
+      "ties": 4,
+      "xp": 3050,
+      "level": 9,
+      "createdAt": "2026-12-23T12:37:27.398Z"
+    },
+    "user_1798177933063_gefgx": {
+      "id": "user_1798177933063_gefgx",
+      "username": "ModelTester_02r2",
+      "email": "m1798177932905@nexus.hub",
+      "passwordHash": "$2a$10$Nxg1jn9e0F2i0L7l6eSFSu9.hWq6NHKp1sR4/WWbfS.hwaRBFXnL.",
+      "avatar": "cyber-ninja",
+      "bio": "Ready to play! Let the games begin.",
+      "theme": "cyberpunk",
+      "loadout": {
+        "carModelId": "nexus_viper_procedural",
+        "carColor": "#ff007f",
+        "robotModelId": "nexus_titan_bot",
+        "robotColor": null
+      },
+      "elo": 1200,
+      "wins": 0,
+      "losses": 0,
+      "ties": 0,
+      "xp": 0,
+      "level": 1,
+      "isBot": false,
+      "createdAt": "2026-12-25T05:52:13.063Z",
+      "updatedAt": "2026-12-25T05:52:13.085Z"
+    },
+    "user_1798352616379_7hv4u": {
+      "id": "user_1798352616379_7hv4u",
+      "username": "test",
+      "email": "test@gmail.com",
+      "passwordHash": "$2a$10$Zlvk93plvG2rEtbUtqS9Dew4CvYIWgIfWSM1/1s37w6xZ.v6nhiQe",
+      "avatar": "cyber-ninja",
+      "bio": "Ready to play! Let the games begin.",
+      "theme": "cyberpunk",
+      "loadout": {
+        "carModelId": "cyber_blue_car",
+        "carColor": null,
+        "robotModelId": "nexus_striker_bot",
+        "robotColor": null
+      },
+      "elo": 1200,
+      "wins": 0,
+      "losses": 0,
+      "ties": 0,
+      "xp": 0,
+      "level": 1,
+      "isBot": false,
+      "createdAt": "2026-12-27T06:23:36.379Z",
+      "updatedAt": "2026-12-27T06:23:36.379Z"
+    },
+    "user_1798352854327_ruf7c": {
+      "id": "user_1798352854327_ruf7c",
+      "username": "test12",
+      "email": "test12@gmail.com",
+      "passwordHash": "$2a$10$2ZkZjFRiEugBgdKwvrv.0einmkNrmme1jktDSTS.6qsF5zl/xNnoO",
+      "avatar": "cyber-ninja",
+      "bio": "Ready to play! Let the games begin.",
+      "theme": "cyberpunk",
+      "loadout": {
+        "carModelId": "cyber_blue_car",
+        "carColor": null,
+        "robotModelId": "nexus_striker_bot",
+        "robotColor": null
+      },
+      "elo": 1200,
+      "wins": 0,
+      "losses": 0,
+      "ties": 0,
+      "xp": 0,
+      "level": 1,
+      "isBot": false,
+      "createdAt": "2026-12-27T06:27:34.327Z",
+      "updatedAt": "2026-12-27T06:27:34.327Z"
+    }
+  },
+  "matches": [
+    {
+      "id": "match_1798201310080_veoqi",
+      "gameType": "battleship",
+      "player1": {
+        "id": "guest_uxxdteh",
+        "username": "Unknown",
+        "avatar": "cyber-ninja",
+        "eloChange": 0
+      },
+      "player2": {
+        "id": "bot_ember",
+        "username": "EmberHawk",
+        "avatar": "phoenix",
+        "eloChange": 0
+      },
+      "winnerId": "guest_uxxdteh",
+      "isDraw": false,
+      "details": {},
+      "createdAt": "2026-12-25T12:21:50.080Z"
+    },
+    {
+      "id": "match_1798031576918_c1e07",
+      "gameType": "snake",
+      "player1": {
+        "id": "guest_uxxdteh",
+        "username": "Unknown",
+        "avatar": "cyber-ninja",
+        "eloChange": 0
+      },
+      "player2": {
+        "id": "bot_titan",
+        "username": "TitanCore",
+        "avatar": "pixel-dragon",
+        "eloChange": 0
+      },
+      "winnerId": "bot_titan",
+      "isDraw": false,
+      "details": {},
+      "createdAt": "2026-12-23T13:12:56.918Z"
+    },
+    {
+      "id": "match_1798031548064_tb2ly",
+      "gameType": "wordle",
+      "player1": {
+        "id": "guest_uxxdteh",
+        "username": "Unknown",
+        "avatar": "cyber-ninja",
+        "eloChange": 0
+      },
+      "player2": {
+        "id": "bot_matrix",
+        "username": "ZeroMatrix",
+        "avatar": "synth-skull",
+        "eloChange": 0
+      },
+      "winnerId": "bot_matrix",
+      "isDraw": false,
+      "details": {},
+      "createdAt": "2026-12-23T13:12:28.064Z"
+    },
+    {
+      "id": "match_1798031523366_cjg3l",
+      "gameType": "tanks",
+      "player1": {
+        "id": "guest_uxxdteh",
+        "username": "Unknown",
+        "avatar": "cyber-ninja",
+        "eloChange": 0
+      },
+      "player2": {
+        "id": "bot_phantom",
+        "username": "PhantomX",
+        "avatar": "hyper-alien",
+        "eloChange": 0
+      },
+      "winnerId": "bot_phantom",
+      "isDraw": false,
+      "details": {},
+      "createdAt": "2026-12-23T13:12:03.366Z"
+    },
+    {
+      "id": "match_1798029365342_n1ppp",
+      "gameType": "snake",
+      "player1": {
+        "id": "guest_uxxdteh",
+        "username": "Unknown",
+        "avatar": "cyber-ninja",
+        "eloChange": 0
+      },
+      "player2": {
+        "id": "guest_96p6wk5",
+        "username": "Unknown",
+        "avatar": "arcade-robot",
+        "eloChange": 0
+      },
+      "winnerId": "guest_uxxdteh",
+      "isDraw": false,
+      "details": {},
+      "createdAt": "2026-12-23T12:36:05.342Z"
+    },
+    {
+      "id": "match_1798028741794_3n68p",
+      "gameType": "connect4",
+      "player1": {
+        "id": "guest_uxxdteh",
+        "username": "Unknown",
+        "avatar": "cyber-ninja",
+        "eloChange": 0
+      },
+      "player2": {
+        "id": "guest_96p6wk5",
+        "username": "Unknown",
+        "avatar": "arcade-robot",
+        "eloChange": 0
+      },
+      "winnerId": "guest_96p6wk5",
+      "isDraw": false,
+      "details": {},
+      "createdAt": "2026-12-23T12:25:41.794Z"
+    },
+    {
+      "id": "match_1798028304832_m34jj",
+      "gameType": "connect4",
+      "player1": {
+        "id": "guest_uxxdteh",
+        "username": "Unknown",
+        "avatar": "cyber-ninja",
+        "eloChange": 0
+      },
+      "player2": {
+        "id": "bot_nova",
+        "username": "NovaStrike",
+        "avatar": "cosmic-pilot",
+        "eloChange": 0
+      },
+      "winnerId": "bot_nova",
+      "isDraw": false,
+      "details": {},
+      "createdAt": "2026-12-23T12:18:24.832Z"
+    },
+    {
+      "id": "match_1798027531962_a6nrd",
+      "gameType": "snake",
+      "player1": {
+        "id": "guest_uxxdteh",
+        "username": "Unknown",
+        "avatar": "cyber-ninja",
+        "eloChange": 0
+      },
+      "player2": {
+        "id": "bot_matrix",
+        "username": "ZeroMatrix",
+        "avatar": "synth-skull",
+        "eloChange": 0
+      },
+      "winnerId": "bot_matrix",
+      "isDraw": false,
+      "details": {},
+      "createdAt": "2026-12-23T12:05:31.963Z"
+    },
+    {
+      "id": "match_1798027510969_ug2fq",
+      "gameType": "racing",
+      "player1": {
+        "id": "guest_uxxdteh",
+        "username": "Unknown",
+        "avatar": "cyber-ninja",
+        "eloChange": 0
+      },
+      "player2": {
+        "id": "bot_alpha",
+        "username": "AlphaBot",
+        "avatar": "arcade-robot",
+        "eloChange": 0
+      },
+      "winnerId": "bot_alpha",
+      "isDraw": false,
+      "details": {},
+      "createdAt": "2026-12-23T12:05:10.969Z"
+    },
+    {
+      "id": "match_1798027458443_p7kfy",
+      "gameType": "battleship",
+      "player1": {
+        "id": "guest_uxxdteh",
+        "username": "Unknown",
+        "avatar": "cyber-ninja",
+        "eloChange": 0
+      },
+      "player2": {
+        "id": "bot_viper",
+        "username": "CyberViper",
+        "avatar": "shadow-assassin",
+        "eloChange": 0
+      },
+      "winnerId": "bot_viper",
+      "isDraw": false,
+      "details": {},
+      "createdAt": "2026-12-23T12:04:18.443Z"
+    },
+    {
+      "id": "match_1794402452273_rf0ln",
+      "gameType": "connect4",
+      "player1": {
+        "id": "user_1794402452092_za8ns",
+        "username": "Player_h0bc",
+        "avatar": "neon-wizard",
+        "eloChange": 21
+      },
+      "player2": {
+        "id": "bot_alpha",
+        "username": "AlphaBot",
+        "avatar": "arcade-robot",
+        "eloChange": -21
+      },
+      "winnerId": "user_1794402452092_za8ns",
+      "isDraw": false,
+      "details": {},
+      "createdAt": "2026-11-11T13:07:32.273Z"
+    },
+    {
+      "id": "match_1794402021408_9yc3j",
+      "gameType": "connect4",
+      "player1": {
+        "id": "user_1794402021290_b8l8m",
+        "username": "Player_149o",
+        "avatar": "neon-wizard",
+        "eloChange": 22
+      },
+      "player2": {
+        "id": "bot_alpha",
+        "username": "AlphaBot",
+        "avatar": "arcade-robot",
+        "eloChange": -22
+      },
+      "winnerId": "user_1794402021290_b8l8m",
+      "isDraw": false,
+      "details": {},
+      "createdAt": "2026-11-11T13:00:21.408Z"
+    },
+    {
+      "id": "match_1794401770182_hlg8z",
+      "gameType": "connect4",
+      "player1": {
+        "id": "user_1794401770051_wp8gs",
+        "username": "Player_f80a",
+        "avatar": "neon-wizard",
+        "eloChange": 22
+      },
+      "player2": {
+        "id": "bot_alpha",
+        "username": "AlphaBot",
+        "avatar": "arcade-robot",
+        "eloChange": -22
+      },
+      "winnerId": "user_1794401770051_wp8gs",
+      "isDraw": false,
+      "details": {},
+      "createdAt": "2026-11-11T12:56:10.182Z"
+    },
+    {
+      "id": "match_1794401739426_vz0fi",
+      "gameType": "connect4",
+      "player1": {
+        "id": "user_1794401500229_ycr87",
+        "username": "test1",
+        "avatar": "cyber-ninja",
+        "eloChange": -1
+      },
+      "player2": {
+        "id": "bot_nova",
+        "username": "NovaStrike",
+        "avatar": "cosmic-pilot",
+        "eloChange": 1
+      },
+      "winnerId": "bot_nova",
+      "isDraw": false,
+      "details": {},
+      "createdAt": "2026-11-11T12:55:39.426Z"
+    },
+    {
+      "id": "match_1794401721846_gqe1a",
+      "gameType": "connect4",
+      "player1": {
+        "id": "user_1794401500229_ycr87",
+        "username": "test1",
+        "avatar": "cyber-ninja",
+        "eloChange": -1
+      },
+      "player2": {
+        "id": "bot_nova",
+        "username": "NovaStrike",
+        "avatar": "cosmic-pilot",
+        "eloChange": 1
+      },
+      "winnerId": "bot_nova",
+      "isDraw": false,
+      "details": {},
+      "createdAt": "2026-11-11T12:55:21.846Z"
+    },
+    {
+      "id": "match_1794401689049_zpd3l",
+      "gameType": "tanks",
+      "player1": {
+        "id": "user_1794401500229_ycr87",
+        "username": "test1",
+        "avatar": "cyber-ninja",
+        "eloChange": -10
+      },
+      "player2": {
+        "id": "bot_alpha",
+        "username": "AlphaBot",
+        "avatar": "arcade-robot",
+        "eloChange": 10
+      },
+      "winnerId": "bot_alpha",
+      "isDraw": false,
+      "details": {},
+      "createdAt": "2026-11-11T12:54:49.049Z"
+    },
+    {
+      "id": "match_1794401669874_t5p0p",
+      "gameType": "tanks",
+      "player1": {
+        "id": "user_1794401500229_ycr87",
+        "username": "test1",
+        "avatar": "cyber-ninja",
+        "eloChange": -10
+      },
+      "player2": {
+        "id": "bot_alpha",
+        "username": "AlphaBot",
+        "avatar": "arcade-robot",
+        "eloChange": 10
+      },
+      "winnerId": "bot_alpha",
+      "isDraw": false,
+      "details": {},
+      "createdAt": "2026-11-11T12:54:29.875Z"
+    },
+    {
+      "id": "match_1794401011435_d61u6",
+      "gameType": "connect4",
+      "player1": {
+        "id": "user_1794401011334_gmka3",
+        "username": "ApexPlayer",
+        "avatar": "neon-wizard",
+        "eloChange": 23
+      },
+      "player2": {
+        "id": "bot_alpha",
+        "username": "AlphaBot",
+        "avatar": "arcade-robot",
+        "eloChange": -23
+      },
+      "winnerId": "user_1794401011334_gmka3",
+      "isDraw": false,
+      "details": {},
+      "createdAt": "2026-11-11T12:43:31.435Z"
+    }
+  ]
+}

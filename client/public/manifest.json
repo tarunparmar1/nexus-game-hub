@@ -1,0 +1,9 @@
+{
+  "name": "NEXUS Multiplayer Game Hub",
+  "short_name": "NEXUS",
+  "start_url": "/",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0a0b10",
+  "theme_color": "#00f0ff"
+}
