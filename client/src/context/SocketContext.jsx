@@ -21,11 +21,27 @@ export function SocketProvider({ children }) {
   const [countdown, setCountdown] = useState(null);
   const [roomError, setRoomError] = useState(null);
 
+
   useEffect(() => {
-    const socket = io('/', {
-      auth: { token, clientUser: user },
-      transports: ['websocket', 'polling']
+    const SOCKET_URL = import.meta.env.CLIENT_API_URL;
+
+    if (!SOCKET_URL) {
+      console.error('CLIENT_API_URL is not configured');
+      return;
+    }
+
+    const socket = io(SOCKET_URL, {
+      auth: {
+        token,
+        clientUser: user
+      },
+      transports: ['websocket', 'polling'],
+      reconnection: true,
+      reconnectionAttempts: 5,
+      reconnectionDelay: 2000,
+      withCredentials: true
     });
+
 
     socketRef.current = socket;
 

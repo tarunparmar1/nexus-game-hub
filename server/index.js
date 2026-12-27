@@ -16,7 +16,11 @@ const app = express();
 const server = http.createServer(app);
 
 // CORS config
-const allowedOrigins = ['http://localhost:5173', 'http://127.0.0.1:5173', 'http://localhost:5000'];
+const allowedOrigins = [
+  'http://localhost:5173',
+  'http://127.0.0.1:5173',
+  'https://client-two-sooty-61.vercel.app'
+];
 app.use(cors({
   origin: (origin, callback) => {
     if (!origin || allowedOrigins.includes(origin) || origin.startsWith('http://localhost:')) {
