@@ -25,6 +25,7 @@ export function SocketProvider({ children }) {
   useEffect(() => {
     const SOCKET_URL = import.meta.env.CLIENT_API_URL;
 
+
     if (!SOCKET_URL) {
       console.error('CLIENT_API_URL is not configured');
       return;
@@ -37,7 +38,7 @@ export function SocketProvider({ children }) {
       },
       transports: ['websocket', 'polling'],
       reconnection: true,
-      reconnectionAttempts: 5,
+      reconnectionAttempts: 10,
       reconnectionDelay: 2000,
       withCredentials: true
     });
@@ -47,8 +48,11 @@ export function SocketProvider({ children }) {
 
     socket.on('connect', () => {
       setConnected(true);
+      console.log('Socket connected:', socket.id);
     });
-
+    socket.on('connect_error', (error) => {
+      console.error('Socket connection failed:', error.message);
+    });
     socket.on('disconnect', () => {
       setConnected(false);
     });
