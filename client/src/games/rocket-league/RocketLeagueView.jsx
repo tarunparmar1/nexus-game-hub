@@ -54,7 +54,7 @@ function detectRecommendedQuality() {
     const mem = navigator.deviceMemory || 4;
     if (cores <= 2 || mem <= 2) return 'low';
     if (cores >= 8 && mem >= 8) return 'high';
-  } catch {}
+  } catch { }
   return 'medium';
 }
 
@@ -195,6 +195,10 @@ export default function RocketLeagueView() {
       sound.stopCarEngine();
     };
   }, []);
+  const [isTouchDevice] = useState(() =>
+    typeof window !== 'undefined' &&
+    (navigator.maxTouchPoints > 0 || 'ontouchstart' in window)
+  );
 
   return (
     <div className="game-stage-fullscreen relative w-full h-[calc(100dvh-4rem)] min-h-[320px] sm:min-h-[500px] overflow-hidden select-none touch-none bg-black">
@@ -404,35 +408,40 @@ export default function RocketLeagueView() {
       </div>
 
       {/* Mobile Touch Controls */}
-      <div className="md:hidden absolute bottom-5 left-4 z-20 flex flex-col items-center gap-2">
-        <VirtualJoystick
-          size={110}
-          color={colors.hudPrimary}
-          label="STEER"
-          onChange={({ x, y }) => {
-            inputRef.current.steer = Math.max(-1, Math.min(1, x * steerSens));
-            inputRef.current.throttle = -y;
-          }}
-        />
-        <button
-          onClick={() => setSteerSens(s => s === 1 ? 1.4 : (s === 1.4 ? 0.7 : 1))}
-          className="px-2 py-0.5 rounded bg-black/70 border border-white/15 text-[10px] font-bold text-cyan-300"
-        >
-          Sens {steerSens}x
-        </button>
-      </div>
 
-      <div className="md:hidden absolute bottom-4 right-3 z-20 grid grid-cols-3 gap-2 items-center">
-        <TouchActionButton label="Power" icon="💥" color="#ff3366" size={46} cooldown={myCar?.cooldowns?.powerShot || 0} onPress={() => triggerSkill('powerShot')} />
-        <TouchActionButton label="Nitro" icon="🔥" color="#ffea00" size={46} cooldown={myCar?.cooldowns?.nitro || 0} onPress={() => triggerSkill('nitro')} />
-        <TouchActionButton label="Drift" icon="🌀" color="#a855f7" size={46} onPress={() => { inputRef.current.drift = true; }} onRelease={() => { inputRef.current.drift = false; }} />
-        <TouchActionButton label="Rev" icon="▼" color="#f43f5e" size={48} onPress={() => { inputRef.current.backward = true; }} onRelease={() => { inputRef.current.backward = false; }} />
-        <TouchActionButton label="Jump" icon="⬆" color="#00ff88" size={50} onPress={() => { inputRef.current.jump = true; }} onRelease={() => { inputRef.current.jump = false; }} />
-        <TouchActionButton label="Boost" icon="🚀" color="#ffea00" size={50} onPress={() => { inputRef.current.boost = true; }} onRelease={() => { inputRef.current.boost = false; }} />
-        <div />
-        <div />
-        <TouchActionButton label="Gas" icon="▲" color={colors.hudPrimary} size={56} onPress={() => { inputRef.current.forward = true; }} onRelease={() => { inputRef.current.forward = false; }} />
-      </div>
+      {isTouchDevice && (
+        <div className="absolute bottom-5 left-4 z-30 flex flex-col items-center gap-2">
+          <VirtualJoystick
+            size={110}
+            color={colors.hudPrimary}
+            label="STEER"
+            onChange={({ x, y }) => {
+              inputRef.current.steer = Math.max(-1, Math.min(1, x * steerSens));
+              inputRef.current.throttle = -y;
+            }}
+          />
+          <button
+            onClick={() => setSteerSens(s => s === 1 ? 1.4 : (s === 1.4 ? 0.7 : 1))}
+            className="px-2 py-0.5 rounded bg-black/70 border border-white/15 text-[10px] font-bold text-cyan-300"
+          >
+            Sens {steerSens}x
+          </button>
+        </div>
+      )}
+
+      {isTouchDevice && (
+        <div className="absolute bottom-4 right-3 z-30 grid grid-cols-3 gap-2 items-center">
+          <TouchActionButton label="Power" icon="💥" color="#ff3366" size={46} cooldown={myCar?.cooldowns?.powerShot || 0} onPress={() => triggerSkill('powerShot')} />
+          <TouchActionButton label="Nitro" icon="🔥" color="#ffea00" size={46} cooldown={myCar?.cooldowns?.nitro || 0} onPress={() => triggerSkill('nitro')} />
+          <TouchActionButton label="Drift" icon="🌀" color="#a855f7" size={46} onPress={() => { inputRef.current.drift = true; }} onRelease={() => { inputRef.current.drift = false; }} />
+          <TouchActionButton label="Rev" icon="▼" color="#f43f5e" size={48} onPress={() => { inputRef.current.backward = true; }} onRelease={() => { inputRef.current.backward = false; }} />
+          <TouchActionButton label="Jump" icon="⬆" color="#00ff88" size={50} onPress={() => { inputRef.current.jump = true; }} onRelease={() => { inputRef.current.jump = false; }} />
+          <TouchActionButton label="Boost" icon="🚀" color="#ffea00" size={50} onPress={() => { inputRef.current.boost = true; }} onRelease={() => { inputRef.current.boost = false; }} />
+          <div />
+          <div />
+          <TouchActionButton label="Gas" icon="▲" color={colors.hudPrimary} size={56} onPress={() => { inputRef.current.forward = true; }} onRelease={() => { inputRef.current.forward = false; }} />
+        </div>
+      )}
 
       {/* Controls Hint */}
       <div className="hidden md:block absolute bottom-3 left-3 z-20 text-[10px] text-gray-400 bg-black/55 px-2.5 py-1.5 rounded-lg border border-white/10">

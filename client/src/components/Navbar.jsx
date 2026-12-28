@@ -42,7 +42,7 @@ export default function Navbar({ onOpenProfile, onOpenLeaderboard, onOpenAuth })
 
   return (
     <nav
-      className="sticky top-0 z-40 border-b backdrop-blur-xl px-4 sm:px-6 py-3 transition-colors duration-300"
+      className="fixed top-0 left-0 right-0 z-[100] border-b backdrop-blur-xl px-4 sm:px-6 py-3 transition-colors duration-300"
       style={{
         backgroundColor: 'rgba(6, 9, 19, 0.86)',
         borderColor: 'rgba(148, 163, 184, 0.12)'
