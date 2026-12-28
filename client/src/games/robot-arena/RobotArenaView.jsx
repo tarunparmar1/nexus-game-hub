@@ -301,6 +301,23 @@ export default function RobotArenaView() {
   }, [emitInput, sensitivity, switchWeapon, triggerReload, triggerSkill, showMapSelect, isLoadingMap]);
 
   // Mobile Touch Look on any screen area (joystick & buttons stopPropagation)
+  const [isTouchDevice, setIsTouchDevice] = useState(false);
+
+  useEffect(() => {
+    const checkTouch = () => {
+      setIsTouchDevice(
+        navigator.maxTouchPoints > 0
+      );
+    };
+
+    checkTouch();
+
+    window.addEventListener('resize', checkTouch);
+
+    return () => {
+      window.removeEventListener('resize', checkTouch);
+    };
+  }, []);
   const handleTouchLookStart = (e) => {
     for (const t of e.changedTouches) {
       if (touchLookId.current === null) {
@@ -592,28 +609,32 @@ export default function RobotArenaView() {
       </div>
 
       {/* Mobile Touch Controls */}
-      <div className="md:hidden absolute bottom-16 left-4 z-30 flex flex-col items-center gap-2">
-        <VirtualJoystick
-          size={108}
-          color={colors.hudPrimary}
-          label="MOVE"
-          onChange={({ x, y }) => {
-            inputRef.current.moveX = x;
-            inputRef.current.moveZ = y;
-          }}
-        />
-      </div>
-      <div className="md:hidden absolute bottom-16 right-3 z-30 grid grid-cols-3 gap-2 items-center">
-        <TouchActionButton label="Dash" icon="💨" color="#00f0ff" size={44} cooldown={myRobot?.cooldowns?.dash || 0} onPress={() => triggerSkill('dash')} />
-        <TouchActionButton label="Shield" icon="🛡️" color="#00ff88" size={44} cooldown={myRobot?.cooldowns?.shield || 0} onPress={() => triggerSkill('shield')} />
-        <TouchActionButton label="Weapon" icon="🔄" color="#a855f7" size={44} onPress={cycleWeapon} />
-        <TouchActionButton label="Aim" icon="🎯" color="#00f0ff" size={44} onPress={() => setAiming(a => !a)} />
-        <TouchActionButton label="Sprint" icon="⚡" color="#ffea00" size={44} onPress={() => { inputRef.current.sprint = !inputRef.current.sprint; }} />
-        <TouchActionButton label="Crouch" icon="⬇" color="#94a3b8" size={44} onPress={() => { inputRef.current.crouch = !inputRef.current.crouch; }} />
-        <TouchActionButton label="Reload" icon="↻" color="#ffea00" size={46} onPress={triggerReload} />
-        <TouchActionButton label="Jump" icon="⬆" color="#38bdf8" size={48} onPress={() => { inputRef.current.jump = true; }} onRelease={() => { inputRef.current.jump = false; }} />
-        <TouchActionButton label="FIRE" icon="🔥" color="#ff3366" size={58} onPress={() => { inputRef.current.firing = true; }} onRelease={() => { inputRef.current.firing = false; }} />
-      </div>
+      {isTouchDevice && (
+        <div className="absolute bottom-16 left-4 z-30 flex flex-col items-center gap-2">
+          <VirtualJoystick
+            size={108}
+            color={colors.hudPrimary}
+            label="MOVE"
+            onChange={({ x, y }) => {
+              inputRef.current.moveX = x;
+              inputRef.current.moveZ = y;
+            }}
+          />
+        </div>
+      )}
+      {isTouchDevice && (
+        <div className="absolute bottom-16 right-3 z-30 grid grid-cols-3 gap-2 items-center">
+          <TouchActionButton label="Dash" icon="💨" color="#00f0ff" size={44} cooldown={myRobot?.cooldowns?.dash || 0} onPress={() => triggerSkill('dash')} />
+          <TouchActionButton label="Shield" icon="🛡️" color="#00ff88" size={44} cooldown={myRobot?.cooldowns?.shield || 0} onPress={() => triggerSkill('shield')} />
+          <TouchActionButton label="Weapon" icon="🔄" color="#a855f7" size={44} onPress={cycleWeapon} />
+          <TouchActionButton label="Aim" icon="🎯" color="#00f0ff" size={44} onPress={() => setAiming(a => !a)} />
+          <TouchActionButton label="Sprint" icon="⚡" color="#ffea00" size={44} onPress={() => { inputRef.current.sprint = !inputRef.current.sprint; }} />
+          <TouchActionButton label="Crouch" icon="⬇" color="#94a3b8" size={44} onPress={() => { inputRef.current.crouch = !inputRef.current.crouch; }} />
+          <TouchActionButton label="Reload" icon="↻" color="#ffea00" size={46} onPress={triggerReload} />
+          <TouchActionButton label="Jump" icon="⬆" color="#38bdf8" size={48} onPress={() => { inputRef.current.jump = true; }} onRelease={() => { inputRef.current.jump = false; }} />
+          <TouchActionButton label="FIRE" icon="🔥" color="#ff3366" size={58} onPress={() => { inputRef.current.firing = true; }} onRelease={() => { inputRef.current.firing = false; }} />
+        </div>
+      )}
 
       {/* Mobile Health Strip + Sensitivity */}
       <div className="md:hidden absolute bottom-2 left-1/2 -translate-x-1/2 z-20 px-3 py-1 rounded-full bg-black/70 border border-white/15 flex items-center gap-3 text-[10px] font-bold">
