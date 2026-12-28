@@ -592,7 +592,7 @@ export default function RobotArenaView() {
       </div>
 
       {/* Mobile Touch Controls */}
-      <div className="md:hidden absolute bottom-5 left-4 z-20 flex flex-col items-center gap-2">
+      <div className="md:hidden absolute bottom-16 left-4 z-30 flex flex-col items-center gap-2">
         <VirtualJoystick
           size={108}
           color={colors.hudPrimary}
@@ -603,8 +603,7 @@ export default function RobotArenaView() {
           }}
         />
       </div>
-
-      <div className="md:hidden absolute bottom-4 right-3 z-20 grid grid-cols-3 gap-2 items-center">
+      <div className="md:hidden absolute bottom-16 right-3 z-30 grid grid-cols-3 gap-2 items-center">
         <TouchActionButton label="Dash" icon="💨" color="#00f0ff" size={44} cooldown={myRobot?.cooldowns?.dash || 0} onPress={() => triggerSkill('dash')} />
         <TouchActionButton label="Shield" icon="🛡️" color="#00ff88" size={44} cooldown={myRobot?.cooldowns?.shield || 0} onPress={() => triggerSkill('shield')} />
         <TouchActionButton label="Weapon" icon="🔄" color="#a855f7" size={44} onPress={cycleWeapon} />
