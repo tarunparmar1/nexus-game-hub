@@ -48,27 +48,37 @@ button, a, select, input {
   background-size: 36px 36px;
 }
 
-/* Clean arcade card elevation & hover */
-.arcade-card {
-  background: linear-gradient(180deg, rgba(16, 23, 42, 0.92), rgba(10, 14, 28, 0.96));
-  border: 1px solid rgba(148, 163, 184, 0.14);
-  transition: transform 220ms ease, border-color 220ms ease, box-shadow 220ms ease;
-}
-.arcade-card:hover {
-  transform: translateY(-3px);
-  border-color: rgba(56, 189, 248, 0.45);
-  box-shadow: 0 18px 40px -15px rgba(0, 212, 255, 0.18);
+/* Pixel-Arcade Typography & Hard-Edge Cabinet Cards */
+.font-pixel {
+  font-family: 'Silkscreen', 'Chakra Petch', monospace;
 }
 
-/* Keep 3D/2D games & canvases responsive on short horizontal phone screens */
-@media (max-height: 520px) and (orientation: landscape) {
-  .game-stage-fullscreen {
-    height: calc(100dvh - 3.25rem) !important;
-    min-height: 240px !important;
-  }
-  .hide-short-landscape {
-    display: none !important;
-  }
+.arcade-card {
+  background: #0b1020;
+  border: 2px solid #26314f;
+  box-shadow: 5px 5px 0 #02040a;
+  transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+}
+.arcade-card:hover {
+  transform: translate(-2px, -2px);
+  border-color: #00d4ff;
+  box-shadow: 7px 7px 0 #003a4d;
+}
+
+.pixel-btn {
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  box-shadow: 3px 3px 0 #02040a;
+  transition: transform 100ms ease, box-shadow 100ms ease;
+}
+.pixel-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 #02040a;
+}
+
+/* Fullscreen game stage (Navbar & Footer are hidden during gameplay) */
+.game-stage-fullscreen {
+  height: 100dvh;
+  width: 100%;
 }
 
 /* Ensure all canvases never overflow horizontally */

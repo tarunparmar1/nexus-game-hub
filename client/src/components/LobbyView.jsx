@@ -26,7 +26,7 @@ export const GAMES = [
     title: 'CAR BALL',
     subtitle: 'Cyberball Arena',
     genre: '3D Car Football (1v1–4v4)',
-    previewImage: null,
+    previewImage: '/images/games/car_ball.jpg',
     players: '2–8 Players • Team Match',
     is3D: true,
     maxPlayers: 8,
@@ -55,7 +55,7 @@ export const GAMES = [
     id: 'connect4',
     title: 'Connect 4 Master',
     genre: 'Turn-Based Strategy',
-    previewImage: null,
+    previewImage: '/images/games/connect4.jpg',
     players: '1v1 Online or vs AI Bot',
     maxPlayers: 2,
     description: 'Outsmart your opponent by chaining 4 discs horizontally, vertically or diagonally with Minimax AI.',
@@ -66,7 +66,7 @@ export const GAMES = [
     id: 'battleship',
     title: 'Find Diamond',
     genre: 'Tactical Grid Combat',
-    previewImage: null,
+    previewImage: '/images/games/find_diamond.jpg',
     players: '1v1 Fog of War',
     maxPlayers: 2,
     description: 'Hide your diamonds on a secret 10x10 grid and scan opponent tiles to find all hidden diamonds first.',
@@ -77,7 +77,7 @@ export const GAMES = [
     id: 'snake',
     title: 'Cyber Snake: Arena Duel',
     genre: 'Retro Multiplayer Reflex',
-    previewImage: null,
+    previewImage: '/images/games/cyber_snake.svg',
     players: '1v1 Online or vs AI Bot',
     maxPlayers: 2,
     hasRounds: true,
@@ -248,17 +248,16 @@ export default function LobbyView() {
             Jump into real-time online multiplayer with instant matchmaking, create private or public groups, or challenge intelligent AI bots anytime.
           </p>
 
-          <div className="pt-1 flex flex-wrap items-center gap-3">
+          <div className="pt-2 flex flex-wrap items-center gap-3">
             <button
               onClick={() => { sound.click(); setGarageOpen(true); }}
-              className="px-4 py-2.5 rounded-xl font-bold text-black text-xs uppercase tracking-wider shadow-lg flex items-center gap-2 transition hover:scale-105"
+              className="pixel-btn px-5 py-3 rounded-lg font-pixel font-bold text-slate-950 text-xs uppercase tracking-wider flex items-center gap-2 cursor-pointer"
               style={{
-                background: `linear-gradient(135deg, ${theme.primary}, ${theme.secondary})`,
-                boxShadow: `0 0 18px ${theme.primaryGlow}`
+                background: `linear-gradient(135deg, ${theme.primary}, ${theme.secondary})`
               }}
             >
               <Car className="w-4 h-4" />
-              <span>3D Cyber Garage (Customize Car &amp; Robot)</span>
+              <span>3D Cyber Garage</span>
             </button>
           </div>
         </div>
@@ -292,47 +291,47 @@ export default function LobbyView() {
               className="arcade-card rounded-3xl overflow-hidden flex flex-col justify-between relative group"
             >
               {/* Preview Banner */}
-              <div className="relative h-32 w-full overflow-hidden bg-slate-900">
+              <div className="relative h-40 sm:h-44 w-full overflow-hidden bg-slate-950 border-b-2 border-slate-800">
                 {game.previewImage ? (
                   <img
                     src={game.previewImage}
                     alt={`${game.title} preview`}
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 opacity-75"
+                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                   />
                 ) : (
                   <div className={`w-full h-full arcade-grid-bg bg-gradient-to-br ${game.bgGradient}`} />
                 )}
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0a0e1c] via-[#0a0e1c]/40 to-transparent" />
-                <div className="absolute bottom-3 left-5 flex items-center gap-3">
+                <div className="absolute inset-0 bg-gradient-to-t from-[#0b1020] via-[#0b1020]/30 to-transparent" />
+                <div className="absolute bottom-3 left-4 right-4 flex items-center gap-3">
                   <div
-                    className="w-11 h-11 rounded-xl flex items-center justify-center border backdrop-blur-md shadow-lg"
+                    className="w-10 h-10 rounded-lg flex items-center justify-center border-2 shrink-0"
                     style={{
-                      backgroundColor: 'rgba(6, 9, 19, 0.78)',
-                      borderColor: `${game.accentColor}66`,
+                      backgroundColor: 'rgba(6, 9, 19, 0.88)',
+                      borderColor: game.accentColor,
                       color: game.accentColor
                     }}
                   >
                     <GameIcon className="w-5 h-5" strokeWidth={2.2} />
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <h3 className="text-xl font-bold font-['Chakra_Petch'] text-white tracking-wide group-hover:text-cyan-300 transition">
+                      <h3 className="text-lg sm:text-xl font-bold font-['Chakra_Petch'] text-white tracking-wide group-hover:text-cyan-300 transition truncate">
                         {game.title}
                       </h3>
                       {game.is3D && (
                         <span
-                          className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-md border tracking-wider"
+                          className="font-pixel text-[9px] font-bold uppercase px-1.5 py-0.5 border-2"
                           style={{
-                            backgroundColor: `${game.accentColor}1f`,
-                            borderColor: `${game.accentColor}55`,
+                            backgroundColor: '#060913',
+                            borderColor: game.accentColor,
                             color: game.accentColor
                           }}
                         >
-                          3D LIVE
+                          3D
                         </span>
                       )}
                     </div>
-                    <span className="text-[11px] font-medium text-slate-400">
+                    <span className="text-[11px] font-medium text-slate-300 truncate block">
                       {game.subtitle ? `${game.subtitle} • ` : ''}{game.genre}
                     </span>
                   </div>
@@ -351,25 +350,24 @@ export default function LobbyView() {
                 </div>
 
                 {/* Action Buttons */}
-                <div className="pt-3 border-t border-slate-800/80 flex items-center gap-3">
+                <div className="pt-3 border-t-2 border-slate-800 flex items-center gap-2.5">
                   <button
                     onClick={() => handleQuickMatch(game.id)}
-                    className="flex-1 py-2.5 rounded-xl font-bold text-slate-950 text-xs uppercase tracking-wider shadow-lg flex items-center justify-center gap-2 transition hover:scale-[1.02] active:scale-95"
+                    className="pixel-btn flex-1 py-2.5 rounded-lg font-pixel text-[11px] font-bold text-slate-950 uppercase tracking-wider flex items-center justify-center gap-2"
                     style={{
-                      background: `linear-gradient(135deg, ${theme.primary}, ${theme.secondary})`,
-                      boxShadow: `0 0 16px ${theme.primaryGlow}`
+                      background: `linear-gradient(135deg, ${theme.primary}, ${theme.secondary})`
                     }}
                   >
                     <Play className="w-3.5 h-3.5 fill-current" />
-                    <span>Play Online</span>
+                    <span>Play</span>
                   </button>
 
                   <button
                     onClick={() => handleOpenCreateModal(game.id)}
-                    className="px-4 py-2.5 rounded-xl border border-slate-700/70 bg-slate-900/60 text-xs font-bold text-slate-200 flex items-center gap-1.5 transition hover:border-cyan-400/50 hover:bg-slate-800/80"
+                    className="pixel-btn px-3.5 py-2.5 rounded-lg bg-slate-900 text-[11px] font-bold text-slate-100 flex items-center gap-1.5 hover:bg-slate-800"
                   >
                     <Plus className="w-4 h-4" />
-                    <span>Create Group</span>
+                    <span>Room</span>
                   </button>
                 </div>
               </div>
@@ -858,7 +856,14 @@ export default function LobbyView() {
       )}
 
       {garageOpen && (
-        <Suspense fallback={null}>
+        <Suspense
+          fallback={
+            <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/85 text-white gap-3">
+              <Loader2 className="w-8 h-8 animate-spin text-cyan-400" />
+              <span className="font-pixel text-xs uppercase tracking-wider">Loading 3D Garage...</span>
+            </div>
+          }
+        >
           <GarageModal isOpen={garageOpen} onClose={() => setGarageOpen(false)} />
         </Suspense>
       )}

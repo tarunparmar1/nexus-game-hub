@@ -42,9 +42,9 @@ export default function CustomizationPanel({
   const spoilerName = SPOILER_STYLES.find(s => s.id === cfg.spoilerStyle)?.name || cfg.spoilerStyle;
 
   return (
-    <div className="flex-1 flex flex-col lg:flex-row overflow-hidden min-h-0">
-      {/* LEFT PANEL: Model, Color, Paint, Texture, Components */}
-      <div className="w-full lg:w-80 p-4 border-b lg:border-b-0 lg:border-r overflow-y-auto space-y-4" style={{ borderColor: theme.border }}>
+    <div className="flex-1 flex flex-row overflow-hidden min-h-0">
+      {/* LEFT PANEL: Model, Color, Paint, Texture, Components (compact width for landscape phones) */}
+      <div className="w-[240px] sm:w-[270px] lg:w-80 p-2.5 sm:p-3.5 border-r-2 overflow-y-auto space-y-3 shrink-0" style={{ borderColor: theme.border }}>
         <div className="grid grid-cols-4 gap-1 p-1 rounded-xl bg-black/35 border" style={{ borderColor: theme.border }}>
           {[
             { id: 'car', label: 'Car' },

@@ -101,7 +101,7 @@ function CurvedCornerWall({ xSign, zSign, arena, radius, teamColor, glassTex, me
 }
 
 // Detailed Futuristic Football Goal Structure
-function FuturisticGoal({ z, dir, color, arena, metalTex }) {
+function FuturisticGoal({ z, dir, color, arena, metalTex, quality = 'medium' }) {
   const depth = arena.goalDepth;
   const hw = arena.goalHalfWidth;
   const h = arena.goalHeight;
@@ -202,13 +202,15 @@ function FuturisticGoal({ z, dir, color, arena, metalTex }) {
         />
       </mesh>
 
-      {/* Subtle Goal Interior Spotlight */}
-      <pointLight
-        position={[0, h * 0.72, 0]}
-        color={color}
-        intensity={1.6}
-        distance={22}
-      />
+      {/* Goal Interior Spotlight (high quality only to keep mobile GPU fast) */}
+      {quality === 'high' && (
+        <pointLight
+          position={[0, h * 0.72, 0]}
+          color={color}
+          intensity={1.6}
+          distance={22}
+        />
+      )}
     </group>
   );
 }
@@ -231,21 +233,18 @@ function SpectatorStands({ arena, blueColor, orangeColor, metalTex }) {
                 1.5 + r * 1.28,
                 0
               ]}
-              receiveShadow
             >
               <boxGeometry args={[3.4, 2.8 + r * 2.55, standLen]} />
-              <meshStandardMaterial
+              <meshLambertMaterial
                 map={metalTex}
                 color={r % 2 === 0 ? '#151a26' : '#1b2231'}
-                roughness={0.8}
-                metalness={0.35}
               />
             </mesh>
           ))}
           {/* Outer Stadium Concrete Wall Backing */}
           <mesh position={[side * (arena.halfWidth + 23.5), arena.height * 0.55, 0]}>
             <boxGeometry args={[1.8, arena.height * 1.15, standLen + 14]} />
-            <meshStandardMaterial map={metalTex} color="#0f1420" roughness={0.7} metalness={0.5} />
+            <meshLambertMaterial map={metalTex} color="#0f1420" />
           </mesh>
         </group>
       ))}
@@ -387,9 +386,9 @@ function ProFootballStadium({ colors, score, arena, quality = 'medium' }) {
     [colors.floor, blueCol, orangeCol]
   );
 
-  // Subtle scrolling LED advertisement ribbon board
+  // Subtle scrolling LED advertisement ribbon board (paused on low quality)
   useFrame((_, delta) => {
-    if (textures.ledBoard) {
+    if (quality !== 'low' && textures.ledBoard) {
       textures.ledBoard.offset.x = (textures.ledBoard.offset.x + delta * 0.05) % 1;
     }
   });
@@ -611,8 +610,8 @@ function ProFootballStadium({ colors, score, arena, quality = 'medium' }) {
       {/* ================================================================ */}
       {/* 4. TWO FUTURISTIC GOALS (BLUE & ORANGE)                          */}
       {/* ================================================================ */}
-      <FuturisticGoal z={-arena.halfLength} dir={-1} color={blueCol} arena={arena} metalTex={textures.metalPanel} />
-      <FuturisticGoal z={arena.halfLength} dir={1} color={orangeCol} arena={arena} metalTex={textures.metalPanel} />
+      <FuturisticGoal z={-arena.halfLength} dir={-1} color={blueCol} arena={arena} metalTex={textures.metalPanel} quality={quality} />
+      <FuturisticGoal z={arena.halfLength} dir={1} color={orangeCol} arena={arena} metalTex={textures.metalPanel} quality={quality} />
 
       {/* ================================================================ */}
       {/* 5. SPECTATOR STANDS, CROWD, ROOF TRUSSES & SCOREBOARD            */}

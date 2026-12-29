@@ -66,11 +66,11 @@ export default function Navbar({ onOpenProfile, onOpenLeaderboard, onOpenAuth })
                 NEXUS
               </span>
               <span
-                className="text-[10px] px-2 py-0.5 rounded-md font-bold uppercase tracking-widest border"
+                className="font-pixel text-[9px] px-1.5 py-0.5 font-bold uppercase tracking-wider border-2"
                 style={{
-                  backgroundColor: `${theme.primary}18`,
+                  backgroundColor: '#060913',
                   color: theme.primary,
-                  borderColor: `${theme.primary}45`
+                  borderColor: theme.primary
                 }}
               >
                 ARCADE

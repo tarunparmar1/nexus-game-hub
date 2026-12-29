@@ -201,107 +201,131 @@ export default function SnakeView() {
   const p2Score = gameState?.roundScores?.[2] || 0;
 
   return (
-    <div className="max-w-5xl mx-auto p-4 sm:p-6 flex flex-col items-center">
-      {/* Header */}
-      <div 
-        className="w-full p-4 rounded-2xl border mb-4 flex items-center justify-between shadow-lg"
-        style={{ backgroundColor: `${theme.bgCard}dd`, borderColor: theme.border }}
+    <div className="h-[100dvh] w-full overflow-hidden flex flex-col bg-[#060913] px-2 sm:px-4 py-2 select-none touch-none">
+      {/* Compact Single-Row Top Bar with Scoreboard & Leave Button */}
+      <div
+        className="w-full max-w-6xl mx-auto px-3 py-1.5 rounded-xl border-2 mb-2 flex items-center justify-between gap-2 shrink-0"
+        style={{ backgroundColor: '#0b1020', borderColor: theme.border }}
       >
-        <div className="flex items-center gap-3">
-          <Zap className="w-6 h-6 text-emerald-400 animate-pulse" />
-          <div>
-            <h2 className="text-lg font-black font-['Chakra_Petch']">CYBER SNAKE: ARENA DUEL</h2>
-            <p className="text-xs text-gray-400">WASD or Arrow Keys • Eat orbs to grow • Cut off your rival to 3 rounds!</p>
-          </div>
+        <div className="flex items-center gap-2 min-w-0">
+          <Zap className="w-4 h-4 text-emerald-400 shrink-0" />
+          <span className="font-pixel text-[10px] sm:text-xs font-bold text-white truncate">
+            SNAKE DUEL
+          </span>
+        </div>
+
+        {/* Live Score Pill */}
+        <div className="flex items-center gap-2 sm:gap-3 font-mono text-xs sm:text-sm font-black shrink-0">
+          <span className="flex items-center gap-1" style={{ color: sTheme.p1.head }}>
+            <span className="w-2.5 h-2.5 rounded-full inline-block" style={{ backgroundColor: sTheme.p1.head }} />
+            P1 {p1Score}
+          </span>
+          <span className="text-amber-400 text-[10px]">FIRST TO 3</span>
+          <span className="flex items-center gap-1" style={{ color: gameState?.isBot ? sTheme.bot.head : sTheme.p2.head }}>
+            {p2Score} {gameState?.isBot ? 'BOT' : 'P2'}
+            <span className="w-2.5 h-2.5 rounded-full inline-block" style={{ backgroundColor: gameState?.isBot ? sTheme.bot.head : sTheme.p2.head }} />
+          </span>
         </div>
 
         <button
           onClick={() => { sound.click(); leaveRoom(currentRoom.code); }}
-          className="px-3.5 py-1.5 rounded-xl text-xs font-bold text-rose-400 hover:text-rose-300 border border-rose-500/30 hover:bg-rose-500/10 transition flex items-center gap-1.5"
+          className="pixel-btn px-2.5 py-1 rounded-lg border-2 border-rose-500 bg-rose-600/85 text-white text-[10px] font-bold flex items-center gap-1 shrink-0 hover:bg-rose-500"
         >
           <LogOut className="w-3.5 h-3.5" />
-          <span>Leave Arena</span>
+          <span>Leave</span>
         </button>
       </div>
 
-      {/* Scoreboard */}
-      <div 
-        className="w-full max-w-4xl p-3 rounded-2xl border mb-4 flex items-center justify-around font-['Chakra_Petch']"
-        style={{ backgroundColor: `${theme.bgSecondary}90`, borderColor: theme.border }}
-      >
-        <div className="flex items-center gap-3">
-          <div className="w-3.5 h-3.5 rounded-full" style={{ backgroundColor: sTheme.p1.head }} />
-          <div>
-            <div className="text-xs text-gray-400 font-bold uppercase">Player 1</div>
-            <div className="text-xl font-black text-white">{p1Score} / 3 Rounds</div>
-          </div>
+      {/* Main Horizontal Arena Area: D-Pad + Centered Board + D-Pad */}
+      <div className="flex-1 min-h-0 w-full max-w-6xl mx-auto flex items-center justify-center gap-2 sm:gap-4">
+        {/* Left Thumb Mobile D-Pad */}
+        <div className="lg:hidden grid grid-cols-3 gap-1.5 w-[132px] shrink-0">
+          <div />
+          <button
+            type="button"
+            onPointerDown={(e) => { e.preventDefault(); sendDirection({ x: 0, y: -1 }); }}
+            className="h-11 rounded-lg border-2 border-cyan-400/60 bg-slate-900/90 text-base font-black text-cyan-200 active:scale-90 active:bg-cyan-500/30"
+          >
+            ▲
+          </button>
+          <div />
+          <button
+            type="button"
+            onPointerDown={(e) => { e.preventDefault(); sendDirection({ x: -1, y: 0 }); }}
+            className="h-11 rounded-lg border-2 border-cyan-400/60 bg-slate-900/90 text-base font-black text-cyan-200 active:scale-90 active:bg-cyan-500/30"
+          >
+            ◀
+          </button>
+          <button
+            type="button"
+            onPointerDown={(e) => { e.preventDefault(); sendDirection({ x: 0, y: 1 }); }}
+            className="h-11 rounded-lg border-2 border-cyan-400/60 bg-slate-900/90 text-base font-black text-cyan-200 active:scale-90 active:bg-cyan-500/30"
+          >
+            ▼
+          </button>
+          <button
+            type="button"
+            onPointerDown={(e) => { e.preventDefault(); sendDirection({ x: 1, y: 0 }); }}
+            className="h-11 rounded-lg border-2 border-cyan-400/60 bg-slate-900/90 text-base font-black text-cyan-200 active:scale-90 active:bg-cyan-500/30"
+          >
+            ▶
+          </button>
         </div>
 
-        <div className="text-center">
-          <div className="text-[10px] text-gray-400 uppercase tracking-widest font-bold">First to 3 Wins</div>
-          <div className="text-2xl font-black text-yellow-400 font-mono">VS</div>
+        {/* Responsive 4:3 Snake Board constrained to viewport height so full board always fits */}
+        <div
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
+          className="h-full max-h-full aspect-[4/3] max-w-full rounded-2xl border-2 shadow-2xl overflow-hidden relative flex items-center justify-center bg-black"
+          style={{ borderColor: theme.border }}
+        >
+          <canvas
+            ref={canvasRef}
+            width={800}
+            height={600}
+            className="w-full h-full object-contain block"
+          />
         </div>
 
-        <div className="flex items-center gap-3 text-right">
-          <div>
-            <div className="text-xs text-gray-400 font-bold uppercase">
-              {gameState?.isBot ? 'NexusBot AI' : 'Player 2'}
-            </div>
-            <div className="text-xl font-black text-white">{p2Score} / 3 Rounds</div>
-          </div>
-          <div className="w-3.5 h-3.5 rounded-full" style={{ backgroundColor: gameState?.isBot ? sTheme.bot.head : sTheme.p2.head }} />
+        {/* Right Thumb Secondary Touch D-Pad */}
+        <div className="lg:hidden hidden sm:grid grid-cols-3 gap-1.5 w-[132px] shrink-0">
+          <div />
+          <button
+            type="button"
+            onPointerDown={(e) => { e.preventDefault(); sendDirection({ x: 0, y: -1 }); }}
+            className="h-11 rounded-lg border-2 border-purple-400/60 bg-slate-900/90 text-base font-black text-purple-200 active:scale-90 active:bg-purple-500/30"
+          >
+            ▲
+          </button>
+          <div />
+          <button
+            type="button"
+            onPointerDown={(e) => { e.preventDefault(); sendDirection({ x: -1, y: 0 }); }}
+            className="h-11 rounded-lg border-2 border-purple-400/60 bg-slate-900/90 text-base font-black text-purple-200 active:scale-90 active:bg-purple-500/30"
+          >
+            ◀
+          </button>
+          <button
+            type="button"
+            onPointerDown={(e) => { e.preventDefault(); sendDirection({ x: 0, y: 1 }); }}
+            className="h-11 rounded-lg border-2 border-purple-400/60 bg-slate-900/90 text-base font-black text-purple-200 active:scale-90 active:bg-purple-500/30"
+          >
+            ▼
+          </button>
+          <button
+            type="button"
+            onPointerDown={(e) => { e.preventDefault(); sendDirection({ x: 1, y: 0 }); }}
+            className="h-11 rounded-lg border-2 border-purple-400/60 bg-slate-900/90 text-base font-black text-purple-200 active:scale-90 active:bg-purple-500/30"
+          >
+            ▶
+          </button>
         </div>
       </div>
 
-      {/* 2D Canvas */}
-      <div 
-        onTouchStart={handleTouchStart}
-        onTouchEnd={handleTouchEnd}
-        className="rounded-3xl border-2 shadow-2xl overflow-hidden relative max-w-full touch-none"
-        style={{ borderColor: theme.border }}
-      >
-        <canvas
-          ref={canvasRef}
-          width={800}
-          height={600}
-          className="w-full max-w-[800px] h-auto aspect-[4/3] block"
-        />
-      </div>
-
-      {/* Mobile Touch D-Pad */}
-      <div className="md:hidden mt-4 grid grid-cols-3 gap-2 w-44 mx-auto select-none touch-none">
-        <div />
-        <button
-          onTouchStart={() => sendDirection({ x: 0, y: -1 })}
-          onClick={() => sendDirection({ x: 0, y: -1 })}
-          className="h-12 rounded-xl border bg-black/50 text-lg font-black text-white active:scale-95"
-          style={{ borderColor: theme.border }}
-        >▲</button>
-        <div />
-        <button
-          onTouchStart={() => sendDirection({ x: -1, y: 0 })}
-          onClick={() => sendDirection({ x: -1, y: 0 })}
-          className="h-12 rounded-xl border bg-black/50 text-lg font-black text-white active:scale-95"
-          style={{ borderColor: theme.border }}
-        >◀</button>
-        <button
-          onTouchStart={() => sendDirection({ x: 0, y: 1 })}
-          onClick={() => sendDirection({ x: 0, y: 1 })}
-          className="h-12 rounded-xl border bg-black/50 text-lg font-black text-white active:scale-95"
-          style={{ borderColor: theme.border }}
-        >▼</button>
-        <button
-          onTouchStart={() => sendDirection({ x: 1, y: 0 })}
-          onClick={() => sendDirection({ x: 1, y: 0 })}
-          className="h-12 rounded-xl border bg-black/50 text-lg font-black text-white active:scale-95"
-          style={{ borderColor: theme.border }}
-        >▶</button>
-      </div>
-
-      {/* Instructions */}
-      <div className="mt-3 text-center text-xs text-gray-400 flex flex-wrap items-center justify-center gap-4">
-        <span>🕹️ <b>Controls:</b> WASD / Arrows / Swipe</span>
-        <span>⚡ <b>Rule:</b> Avoid arena walls and opponent body segments!</span>
+      {/* Desktop Hint Only */}
+      <div className="hidden lg:flex mt-2 text-center text-[11px] text-gray-400 items-center justify-center gap-4 shrink-0">
+        <span><b>Controls:</b> WASD / Arrows / Swipe</span>
+        <span><b>Rule:</b> Avoid arena walls and opponent body segments!</span>
       </div>
     </div>
   );

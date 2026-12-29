@@ -92,7 +92,7 @@ const CyberBall = React.memo(function CyberBall({ ball, glowColor, ballRadius })
   );
 });
 
-function NitroExhaustPlume({ active, teamCol }) {
+function NitroExhaustPlume({ active, teamCol, quality = 'medium' }) {
   const puffCount = 12; // 6 per exhaust pipe
   const meshRef = useRef();
   const dummy = useMemo(() => new THREE.Object3D(), []);
@@ -145,14 +145,16 @@ function NitroExhaustPlume({ active, teamCol }) {
           depthWrite={false}
         />
       </instancedMesh>
-      {/* Dynamic rear glow light */}
-      <pointLight
-        position={[0, -0.15, -2.55]}
-        color={active ? '#ffaa00' : teamCol}
-        intensity={active ? 2.8 : 1.4}
-        distance={7.5}
-        decay={2}
-      />
+      {/* Dynamic rear glow light (high quality only to keep 6-8 car matches smooth) */}
+      {quality === 'high' && (
+        <pointLight
+          position={[0, -0.15, -2.55]}
+          color={active ? '#ffaa00' : teamCol}
+          intensity={active ? 2.8 : 1.4}
+          distance={7.5}
+          decay={2}
+        />
+      )}
     </group>
   );
 }
@@ -281,9 +283,9 @@ const CarMesh = React.memo(function CarMesh({ car, isMe, colors, quality = 'medi
         <meshBasicMaterial color={teamCol} transparent opacity={0.45} />
       </mesh>
 
-      {/* Realistic Dual-Pipe Nitro Flame & Particle Plume (No Cone Shapes) */}
+      {/* Realistic Dual-Pipe Nitro Flame & Particle Plume */}
       {quality !== 'low' && (hasNitro || car.speed > 65) && (
-        <NitroExhaustPlume active={hasNitro} teamCol={teamCol} />
+        <NitroExhaustPlume active={hasNitro} teamCol={teamCol} quality={quality} />
       )}
 
       {/* Shield Dome */}

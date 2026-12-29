@@ -50,6 +50,8 @@ class CanvasErrorBoundary extends React.Component {
 
 function detectRecommendedQuality() {
   try {
+    const isMobile = window.innerWidth < 900 || window.matchMedia?.('(pointer: coarse)')?.matches;
+    if (isMobile) return 'low';
     const cores = navigator.hardwareConcurrency || 4;
     const mem = navigator.deviceMemory || 4;
     if (cores <= 2 || mem <= 2) return 'low';
@@ -201,7 +203,7 @@ export default function RocketLeagueView() {
   );
 
   return (
-    <div className="game-stage-fullscreen relative w-full h-[calc(100dvh-4rem)] min-h-[320px] sm:min-h-[500px] overflow-hidden select-none touch-none bg-black">
+    <div className="game-stage-fullscreen relative w-full h-[100dvh] min-h-[280px] overflow-hidden select-none touch-none bg-black">
       <OrientationHint />
 
       {/* 3D Canvas */}
@@ -300,10 +302,10 @@ export default function RocketLeagueView() {
         </button>
         <button
           onClick={() => leaveRoom(currentRoom?.code)}
-          className="px-2.5 py-1.5 rounded-xl border border-rose-500/40 bg-rose-500/15 text-rose-300 text-[11px] font-bold flex items-center gap-1 hover:bg-rose-500/25"
+          className="pixel-btn px-3 py-1.5 rounded-lg border-2 border-rose-500 bg-rose-600/85 text-white text-[11px] font-bold flex items-center gap-1.5 hover:bg-rose-500 transition z-30"
         >
           <LogOut className="w-3.5 h-3.5" />
-          <span className="hidden sm:inline">Leave</span>
+          <span>Leave</span>
         </button>
       </div>
 
@@ -356,7 +358,8 @@ export default function RocketLeagueView() {
         </div>
       )}
 
-      {/* Bottom Desktop HUD: Skills + Boost & Speed */}
+      {/* Bottom Desktop HUD: Skills + Boost & Speed (only on non-touch desktop) */}
+      {!isTouchDevice && (
       <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 hidden md:flex items-center gap-3 px-4 py-2 rounded-2xl border backdrop-blur-md"
         style={{ backgroundColor: 'rgba(8, 12, 24, 0.78)', borderColor: colors.hudBorder }}
       >
@@ -406,6 +409,7 @@ export default function RocketLeagueView() {
           <div className="text-[8px] text-gray-400 font-bold">KM/H</div>
         </div>
       </div>
+      )}
 
       {/* Mobile Touch Controls */}
 

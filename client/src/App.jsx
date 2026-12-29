@@ -77,18 +77,18 @@ function MainContent() {
 
   return (
     <div className="min-h-screen flex flex-col transition-colors duration-300">
-      <Navbar
-        onOpenProfile={() => setProfileOpen(true)}
-        onOpenLeaderboard={() => setLeaderboardOpen(true)}
-        onOpenAuth={() => setAuthOpen(true)}
-      />
+      {/* When playing any game, hide Navbar so ONLY the game screen is shown */}
+      {!gameActive && (
+        <Navbar
+          onOpenProfile={() => setProfileOpen(true)}
+          onOpenLeaderboard={() => setLeaderboardOpen(true)}
+          onOpenAuth={() => setAuthOpen(true)}
+        />
+      )}
 
       <main className="flex-1">
         {gameActive ? (
-          <>
-            {renderGame()}
-            <EmoteBar />
-          </>
+          renderGame()
         ) : (
           <>
             <LobbyView />
@@ -106,12 +106,14 @@ function MainContent() {
       {/* Mobile Horizontal View Helper */}
       {!gameActive && <OrientationHint globalMode />}
 
-      {/* Footer */}
-      <footer className={`border-t py-6 text-center text-xs text-gray-500 border-white/5 ${gameActive ? 'hide-short-landscape' : ''}`}>
-        <p className="font-['Chakra_Petch'] font-semibold tracking-wider">
-          NEXUS MULTIPLAYER GAME HUB • REAL-TIME MATCHMAKING • SMART AI BOTS • ELO RATINGS
-        </p>
-      </footer>
+      {/* Hide Footer during active gameplay */}
+      {!gameActive && (
+        <footer className="border-t py-6 text-center text-xs text-gray-500 border-white/5">
+          <p className="font-['Chakra_Petch'] font-semibold tracking-wider">
+            NEXUS MULTIPLAYER GAME HUB • REAL-TIME MATCHMAKING • SMART AI BOTS • ELO RATINGS
+          </p>
+        </footer>
+      )}
     </div>
   );
 }

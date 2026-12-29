@@ -95,42 +95,46 @@ export default function GarageModal({ isOpen, onClose }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/85 backdrop-blur-md">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-1.5 sm:p-3 bg-black/90 backdrop-blur-md">
       <div
-        className="w-full max-w-6xl rounded-3xl border shadow-2xl overflow-hidden flex flex-col max-h-[94vh]"
+        className="w-full max-w-6xl h-[96dvh] sm:h-[92dvh] rounded-2xl border-2 shadow-2xl overflow-hidden flex flex-col"
         style={{ backgroundColor: theme.bgCard, borderColor: theme.border, color: theme.text }}
       >
-        {/* Top Header + Mode Tabs */}
-        <div className="px-4 sm:px-6 py-3.5 border-b flex items-center justify-between gap-3 flex-wrap" style={{ borderColor: theme.border }}>
-          <div className="flex items-center gap-2.5">
-            <Sparkles className="w-5 h-5" style={{ color: theme.primary }} />
-            <h2 className="text-lg sm:text-xl font-black font-['Chakra_Petch']">3D CYBER GARAGE</h2>
+        {/* Slim Responsive Header Bar (maximizes viewport height on horizontal phones) */}
+        <div className="px-3 sm:px-5 py-2 border-b-2 flex items-center justify-between gap-2 shrink-0" style={{ borderColor: theme.border }}>
+          <div className="flex items-center gap-2 min-w-0">
+            <Sparkles className="w-4 h-4 shrink-0" style={{ color: theme.primary }} />
+            <h2 className="font-pixel text-[11px] sm:text-sm font-bold tracking-wider truncate">3D GARAGE</h2>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 shrink-0">
             <button
               onClick={() => { sound.click(); setCategory('cars'); }}
-              className={`px-3 py-1.5 rounded-xl border text-xs font-bold flex items-center gap-1.5 transition ${category === 'cars' ? 'text-black' : 'text-gray-300 hover:bg-white/5'}`}
+              className={`px-2.5 py-1 rounded-lg border-2 text-[10px] sm:text-xs font-bold flex items-center gap-1 transition ${category === 'cars' ? 'text-black' : 'text-gray-300 hover:bg-white/5'}`}
               style={{
                 borderColor: category === 'cars' ? theme.primary : theme.border,
                 background: category === 'cars' ? `linear-gradient(135deg, ${theme.primary}, ${theme.secondary})` : 'transparent'
               }}
             >
-              <Car className="w-3.5 h-3.5" /> Car Configurator
+              <Car className="w-3.5 h-3.5" /> Cars
             </button>
             <button
               onClick={() => { sound.click(); setCategory('robots'); }}
-              className={`px-3 py-1.5 rounded-xl border text-xs font-bold flex items-center gap-1.5 transition ${category === 'robots' ? 'text-black' : 'text-gray-300 hover:bg-white/5'}`}
+              className={`px-2.5 py-1 rounded-lg border-2 text-[10px] sm:text-xs font-bold flex items-center gap-1 transition ${category === 'robots' ? 'text-black' : 'text-gray-300 hover:bg-white/5'}`}
               style={{
                 borderColor: category === 'robots' ? theme.primary : theme.border,
                 background: category === 'robots' ? `linear-gradient(135deg, ${theme.primary}, ${theme.secondary})` : 'transparent'
               }}
             >
-              <Bot className="w-3.5 h-3.5" /> Characters &amp; Weapons
+              <Bot className="w-3.5 h-3.5" /> Hero
             </button>
 
-            <button onClick={onClose} className="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-white/10 ml-1">
-              <X className="w-5 h-5" />
+            <button
+              onClick={onClose}
+              aria-label="Close garage"
+              className="p-1.5 rounded-lg border border-white/15 bg-rose-500/15 text-rose-300 hover:bg-rose-500/30 ml-1"
+            >
+              <X className="w-4 h-4" />
             </button>
           </div>
         </div>
@@ -149,75 +153,72 @@ export default function GarageModal({ isOpen, onClose }) {
             theme={theme}
           />
         ) : (
-          <div className="flex-1 flex flex-col sm:flex-row overflow-hidden min-h-0">
-            <div className="relative w-full sm:w-1/2 h-52 sm:h-auto sm:min-h-[260px] md:min-h-[420px] bg-[#060911] border-b sm:border-b-0 sm:border-r shrink-0" style={{ borderColor: theme.border }}>
+          <div className="flex-1 flex flex-row overflow-hidden min-h-0">
+            <div className="relative flex-1 min-w-0 h-full bg-[#060911] border-r-2" style={{ borderColor: theme.border }}>
               <Canvas shadows dpr={[1, 1.5]} camera={{ position: [2.8, 1.4, 3.6], fov: 46 }}>
                 <Suspense fallback={null}>
                   <RobotPreviewStage color={robotColor} weaponType={previewWeapon} />
                 </Suspense>
               </Canvas>
-              <div className="absolute bottom-3 left-3 flex gap-1.5">
-                <span className="px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase border bg-cyan-400 text-black border-cyan-300">
-                  idle
-                </span>
+              <div className="absolute bottom-2 left-2 flex gap-1.5">
                 <button
                   type="button"
                   onClick={() => setPreviewWeapon('plasma')}
-                  className={`px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase border transition ${previewWeapon === 'plasma' ? 'bg-white text-black border-white' : 'bg-black/70 text-gray-300 border-white/15'}`}
+                  className={`px-2 py-1 rounded border text-[9px] font-bold uppercase transition ${previewWeapon === 'plasma' ? 'bg-cyan-400 text-black border-cyan-300' : 'bg-black/75 text-gray-300 border-white/20'}`}
                 >
-                  🔫 Gun
+                  Gun
                 </button>
                 <button
                   type="button"
                   onClick={() => setPreviewWeapon('rocket')}
-                  className={`px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase border transition ${previewWeapon === 'rocket' ? 'bg-white text-black border-white' : 'bg-black/70 text-gray-300 border-white/15'}`}
+                  className={`px-2 py-1 rounded border text-[9px] font-bold uppercase transition ${previewWeapon === 'rocket' ? 'bg-cyan-400 text-black border-cyan-300' : 'bg-black/75 text-gray-300 border-white/20'}`}
                 >
-                  🚀 Rocket
+                  Rocket
                 </button>
               </div>
             </div>
-            <div className="flex-1 p-5 flex flex-col justify-between space-y-4 overflow-y-auto">
-              <div className="space-y-4">
-                <div className="text-xs font-bold uppercase tracking-wider text-gray-400">Select Robot Skin</div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div className="w-[240px] sm:w-[270px] md:w-80 p-3 flex flex-col justify-between gap-2 overflow-y-auto shrink-0">
+              <div className="space-y-3">
+                <div className="text-[10px] font-bold uppercase tracking-wider text-gray-400">Robot Skin</div>
+                <div className="grid grid-cols-1 gap-1.5">
                   {robotModels.map(m => (
                     <button
                       key={m.id}
                       onClick={() => { sound.click(); setRobotModelId(m.id); }}
-                      className="p-3 rounded-xl border text-left flex items-center gap-2.5 transition hover:bg-white/5"
+                      className="p-2 rounded-lg border-2 text-left flex items-center gap-2 transition hover:bg-white/5"
                       style={{
                         borderColor: m.id === robotModelId ? theme.primary : theme.border,
                         backgroundColor: m.id === robotModelId ? `${theme.primary}15` : `${theme.bgSecondary}60`
                       }}
                     >
-                      <span className="text-2xl">{m.previewImage}</span>
-                      <div className="text-xs font-bold text-white">{m.name}</div>
+                      <Bot className="w-4 h-4 text-cyan-300 shrink-0" />
+                      <div className="text-xs font-bold text-white truncate">{m.name}</div>
                     </button>
                   ))}
                 </div>
                 <div>
-                  <div className="text-xs font-bold uppercase tracking-wider text-gray-400 mb-2">Armor Color</div>
-                  <div className="flex flex-wrap gap-2">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-1.5">Armor Color</div>
+                  <div className="flex flex-wrap gap-1.5">
                     {CAR_COLOR_PRESETS.map(hex => (
                       <button
                         key={hex}
                         onClick={() => { sound.click(); setRobotColor(hex); }}
-                        className={`w-8 h-8 rounded-full border-2 transition ${robotColor === hex ? 'scale-110 ring-2 ring-white' : 'border-white/20'}`}
+                        className={`w-6 h-6 rounded-full border-2 transition ${robotColor === hex ? 'scale-110 ring-2 ring-white' : 'border-white/20'}`}
                         style={{ backgroundColor: hex }}
                       />
                     ))}
                   </div>
                 </div>
               </div>
-              <div className="pt-3 border-t flex items-center gap-3" style={{ borderColor: theme.border }}>
-                {savedMsg && <span className="text-xs font-bold text-emerald-400 flex items-center gap-1"><Check className="w-4 h-4" /> {savedMsg}</span>}
+              <div className="pt-2 border-t flex items-center gap-2" style={{ borderColor: theme.border }}>
+                {savedMsg && <span className="text-[10px] font-bold text-emerald-400 flex items-center gap-1"><Check className="w-3.5 h-3.5" /> {savedMsg}</span>}
                 <button
                   onClick={handleSave}
                   disabled={saving}
-                  className="ml-auto px-6 py-3 rounded-xl font-bold text-black text-xs uppercase tracking-wider shadow-lg"
+                  className="pixel-btn ml-auto px-4 py-2 rounded-lg font-bold text-black text-[11px] uppercase tracking-wider"
                   style={{ background: `linear-gradient(135deg, ${theme.primary}, ${theme.secondary})` }}
                 >
-                  {saving ? 'Saving...' : 'Save Loadout'}
+                  {saving ? 'Saving...' : 'Save'}
                 </button>
               </div>
             </div>

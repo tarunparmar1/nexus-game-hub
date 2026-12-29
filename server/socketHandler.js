@@ -789,11 +789,12 @@ function startRocketLeagueLoop(io, mm, code) {
   mm.rocketLeagueTickIntervals.set(code, interval);
 }
 
-// NEXUS Robot Arena FPS Physics Loop (25 Ticks / Sec)
+// NEXUS Robot Arena FPS Physics Loop (Fixed 25 Hz Physics, ~16 Hz Network Broadcast)
 function startRobotArenaLoop(io, mm, code) {
   if (mm.robotArenaTickIntervals.has(code)) {
     clearInterval(mm.robotArenaTickIntervals.get(code));
   }
+  let lastBroadcast = 0;
   const interval = setInterval(() => {
     const activeGame = mm.activeGames.get(code);
     if (!activeGame || activeGame.finished) {
@@ -822,7 +823,13 @@ function startRobotArenaLoop(io, mm, code) {
     }
 
     activeGame.tick(1 / 25);
-    io.to(code).emit('ra_snapshot', activeGame.getState());
+    // Keep physics fixed at 25 Hz, broadcast routine snapshots at ~16 Hz (60ms)
+    // Immediate broadcast when combat events occur (shots, damage, kills, explosions)
+    const now = Date.now();
+    if (activeGame.events.length > 0 || now - lastBroadcast >= 60) {
+      lastBroadcast = now;
+      io.to(code).emit('ra_snapshot', activeGame.getState());
+    }
   }, 40);
 
   mm.robotArenaTickIntervals.set(code, interval);

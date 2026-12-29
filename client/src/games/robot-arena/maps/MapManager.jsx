@@ -52,9 +52,10 @@ function ActiveMapRenderer({ mapId, quality }) {
   );
 }
 
-export default function MapManager({ mapId = DEFAULT_MAP_ID, quality = 'medium' }) {
+function MapManager({ mapId = DEFAULT_MAP_ID, quality = 'medium' }) {
   const mapConfig = getMapById(mapId);
   const L = mapConfig.lighting;
+  const isLow = quality === 'low';
 
   return (
     <>
@@ -62,17 +63,19 @@ export default function MapManager({ mapId = DEFAULT_MAP_ID, quality = 'medium' 
       <color attach="background" args={[L.bg]} />
       <fog attach="fog" args={[L.fogColor, L.fogNear, L.fogFar]} />
 
-      {/* Per-map Lighting Rig */}
-      <ambientLight color={L.ambientColor} intensity={L.ambientIntensity} />
-      <hemisphereLight
-        args={[L.hemiSky, L.hemiGround, L.hemiIntensity]}
-      />
+      {/* Per-map Lighting Rig (Ultra-fast single ambient + directional path on low quality) */}
+      <ambientLight color={L.ambientColor} intensity={isLow ? Math.min(1.15, L.ambientIntensity + 0.35) : L.ambientIntensity} />
+      {!isLow && (
+        <hemisphereLight
+          args={[L.hemiSky, L.hemiGround, L.hemiIntensity]}
+        />
+      )}
       <directionalLight
         position={L.dirPos}
         color={L.dirColor}
         intensity={L.dirIntensity}
-        castShadow={quality !== 'low'}
-        shadow-mapSize={[1024, 1024]}
+        castShadow={!isLow}
+        shadow-mapSize={quality === 'high' ? [1024, 1024] : [512, 512]}
         shadow-camera-left={-55}
         shadow-camera-right={55}
         shadow-camera-top={55}
@@ -81,7 +84,7 @@ export default function MapManager({ mapId = DEFAULT_MAP_ID, quality = 'medium' 
         shadow-camera-far={160}
       />
 
-      {quality !== 'low' && (
+      {quality === 'high' && (
         <>
           <pointLight
             position={L.pointA.pos}
@@ -103,3 +106,5 @@ export default function MapManager({ mapId = DEFAULT_MAP_ID, quality = 'medium' 
     </>
   );
 }
+
+export default React.memo(MapManager);
