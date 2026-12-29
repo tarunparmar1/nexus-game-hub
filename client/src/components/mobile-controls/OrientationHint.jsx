@@ -7,11 +7,11 @@ export function requestLandscapeFullscreen() {
     if (!document.fullscreenElement && el.requestFullscreen) {
       el.requestFullscreen().then(() => {
         if (window.screen?.orientation?.lock) {
-          window.screen.orientation.lock('landscape').catch(() => {});
+          window.screen.orientation.lock('landscape').catch(() => { });
         }
-      }).catch(() => {});
+      }).catch(() => { });
     } else if (window.screen?.orientation?.lock) {
-      window.screen.orientation.lock('landscape').catch(() => {});
+      window.screen.orientation.lock('landscape').catch(() => { });
     }
   } catch {
     // Browser does not support fullscreen/orientation lock

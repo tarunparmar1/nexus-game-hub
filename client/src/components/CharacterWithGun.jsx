@@ -160,7 +160,6 @@ function MuzzleFlash({ visible, position = [0, 0.05, -0.82], scale = 1 }) {
         <planeGeometry args={[0.36, 0.13]} />
         <meshBasicMaterial color="#ffea00" transparent opacity={0.8} side={THREE.DoubleSide} blending={THREE.AdditiveBlending} depthWrite={false} />
       </mesh>
-      <pointLight color="#ffaa33" intensity={2.2} distance={4.5} decay={2} />
     </group>
   );
 }

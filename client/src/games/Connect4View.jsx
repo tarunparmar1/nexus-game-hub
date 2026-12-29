@@ -3,12 +3,12 @@ import { useSocket } from '../context/SocketContext';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../theme/ThemeContext';
 import { sound } from '../utils/audio';
-import { LogOut, Bot, Trophy, ArrowDown } from 'lucide-react';
+import { LogOut, Bot, ArrowDown, Grid3X3, UserRound } from 'lucide-react';
 
 export default function Connect4View() {
   const { socket, gameState, currentRoom, leaveRoom } = useSocket();
   const { user } = useAuth();
-  const { theme, gameThemes, avatarPresets } = useTheme();
+  const { theme, gameThemes } = useTheme();
 
   const [hoveredCol, setHoveredCol] = useState(null);
 
@@ -23,9 +23,6 @@ export default function Connect4View() {
   const p1User = currentRoom?.players.find(p => p.playerNum === 1 || p.id === players[1]);
   const p2User = currentRoom?.players.find(p => p.playerNum === 2 || p.id === players[2]);
 
-  const p1Preset = avatarPresets.find(a => a.id === p1User?.avatar) || avatarPresets[0];
-  const p2Preset = avatarPresets.find(a => a.id === p2User?.avatar) || avatarPresets[1];
-
   const handleDrop = (col) => {
     if (!isMyTurn || winner) return;
     sound.click();
@@ -38,188 +35,164 @@ export default function Connect4View() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto p-4 sm:p-6 flex flex-col items-center">
-      {/* Header Bar */}
-      <div 
-        className="w-full p-4 rounded-2xl border mb-6 flex items-center justify-between shadow-lg"
-        style={{ backgroundColor: `${theme.bgCard}dd`, borderColor: theme.border }}
+    <div className="h-[100dvh] w-full overflow-hidden flex flex-col bg-[#060913] px-2 sm:px-4 py-2 select-none">
+      {/* Compact Single-Row Header */}
+      <div
+        className="w-full max-w-5xl mx-auto px-3 py-1.5 rounded-xl border-2 mb-2 flex items-center justify-between gap-2 shrink-0"
+        style={{ backgroundColor: '#0b1020', borderColor: theme.border }}
       >
-        <div className="flex items-center gap-3">
-          <span className="text-xl">🔴🟡</span>
-          <div>
-            <h2 className="text-lg font-black font-['Chakra_Petch']">CONNECT 4 MASTER</h2>
-            <p className="text-xs text-gray-400">Connect 4 discs horizontally, vertically or diagonally</p>
-          </div>
+        <div className="flex items-center gap-2 min-w-0">
+          <Grid3X3 className="w-4 h-4 text-cyan-400 shrink-0" />
+          <span className="font-pixel text-[10px] sm:text-xs font-bold text-white truncate">
+            CONNECT 4
+          </span>
+        </div>
+
+        <div className="text-[10px] sm:text-xs font-bold truncate">
+          {winner ? (
+            <span className="text-amber-400">Match Concluded</span>
+          ) : isMyTurn ? (
+            <span className="animate-pulse" style={{ color: theme.primary }}>YOUR TURN</span>
+          ) : (
+            <span className="text-slate-400">Opponent Turn...</span>
+          )}
         </div>
 
         <button
           onClick={() => { sound.click(); leaveRoom(currentRoom.code); }}
-          className="px-3.5 py-1.5 rounded-xl text-xs font-bold text-rose-400 hover:text-rose-300 border border-rose-500/30 hover:bg-rose-500/10 transition flex items-center gap-1.5"
+          className="pixel-btn px-2.5 py-1 rounded-lg border-2 border-rose-500 bg-rose-600/85 text-white text-[10px] font-bold flex items-center gap-1 shrink-0 hover:bg-rose-500"
         >
           <LogOut className="w-3.5 h-3.5" />
-          <span>Leave Arena</span>
+          <span>Leave</span>
         </button>
       </div>
 
-      {/* Players Matchup Cards */}
-      <div className="w-full grid grid-cols-2 gap-4 mb-6">
-        {/* Player 1 */}
-        <div 
-          className={`p-3.5 rounded-2xl border transition-all ${
-            currentTurn === 1 && !winner ? 'ring-2 scale-[1.02]' : 'opacity-85'
+      {/* Main Horizontal Landscape Area: [P1 Card] [Board] [P2 Card] */}
+      <div className="flex-1 min-h-0 w-full max-w-5xl mx-auto flex items-center justify-center gap-2 sm:gap-5">
+        {/* Player 1 Card */}
+        <div
+          className={`w-[100px] sm:w-[140px] p-2.5 rounded-xl border-2 transition-all shrink-0 ${
+            currentTurn === 1 && !winner ? 'scale-[1.03]' : 'opacity-75'
           }`}
           style={{
-            backgroundColor: `${theme.bgSecondary}90`,
-            borderColor: currentTurn === 1 ? c4Theme.p1.color : theme.border
+            backgroundColor: '#0b1020',
+            borderColor: currentTurn === 1 && !winner ? c4Theme.p1.color : theme.border
           }}
         >
-          <div className="flex items-center gap-3">
-            <div 
-              className={`w-10 h-10 rounded-xl flex items-center justify-center text-xl bg-gradient-to-br ${p1Preset.glow} shadow-md`}
-              style={{ border: `2px solid ${c4Theme.p1.color}` }}
+          <div className="flex flex-col items-center text-center gap-1.5">
+            <div
+              className="w-9 h-9 rounded-lg flex items-center justify-center border-2"
+              style={{ borderColor: c4Theme.p1.color, backgroundColor: `${c4Theme.p1.color}22` }}
             >
-              {p1Preset.emoji}
+              <UserRound className="w-5 h-5" style={{ color: c4Theme.p1.color }} />
             </div>
-            <div>
-              <div className="font-bold text-sm flex items-center gap-1.5">
-                <span>{p1User?.username || 'Player 1'}</span>
-                <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: c4Theme.p1.color }} />
-              </div>
-              <div className="text-xs text-gray-400 mt-0.5">
-                {currentTurn === 1 && !winner ? (
-                  <span className="font-bold animate-pulse" style={{ color: c4Theme.p1.color }}>Thinking Move...</span>
-                ) : 'Waiting'}
-              </div>
+            <div className="font-bold text-[11px] sm:text-xs text-white truncate max-w-full">
+              {p1User?.username || 'Player 1'}
+            </div>
+            <div className="w-3.5 h-3.5 rounded-full" style={{ backgroundColor: c4Theme.p1.color }} />
+            <div className="text-[9px] font-bold uppercase text-slate-400">
+              {currentTurn === 1 && !winner ? 'Moving' : 'Ready'}
             </div>
           </div>
         </div>
 
-        {/* Player 2 */}
-        <div 
-          className={`p-3.5 rounded-2xl border transition-all ${
-            currentTurn === 2 && !winner ? 'ring-2 scale-[1.02]' : 'opacity-85'
-          }`}
-          style={{
-            backgroundColor: `${theme.bgSecondary}90`,
-            borderColor: currentTurn === 2 ? c4Theme.p2.color : theme.border
-          }}
-        >
-          <div className="flex items-center gap-3">
-            <div 
-              className={`w-10 h-10 rounded-xl flex items-center justify-center text-xl bg-gradient-to-br ${p2Preset.glow} shadow-md`}
-              style={{ border: `2px solid ${c4Theme.p2.color}` }}
-            >
-              {p2Preset.emoji}
-            </div>
-            <div>
-              <div className="font-bold text-sm flex items-center gap-1.5">
-                <span>{p2User?.username || (isBot ? 'NexusBot' : 'Player 2')}</span>
-                <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: c4Theme.p2.color }} />
-                {isBot && <Bot className="w-3.5 h-3.5 text-purple-400" />}
-              </div>
-              <div className="text-xs text-gray-400 mt-0.5">
-                {currentTurn === 2 && !winner ? (
-                  <span className="font-bold animate-pulse" style={{ color: c4Theme.p2.color }}>Thinking Move...</span>
-                ) : 'Waiting'}
-              </div>
-            </div>
+        {/* 7x6 Board — auto-scaled strictly to fit mobile landscape height */}
+        <div className="h-full max-h-full flex flex-col items-center justify-center min-w-0 flex-1">
+          <div className="grid grid-cols-7 gap-1 sm:gap-2 w-full max-w-[440px] mb-1 px-2">
+            {[0, 1, 2, 3, 4, 5, 6].map((col) => (
+              <button
+                key={col}
+                type="button"
+                onClick={() => handleDrop(col)}
+                onMouseEnter={() => setHoveredCol(col)}
+                onMouseLeave={() => setHoveredCol(null)}
+                className="flex justify-center h-4 items-center"
+              >
+                {hoveredCol === col && isMyTurn && !winner && (
+                  <ArrowDown
+                    className="w-4 h-4 animate-bounce"
+                    style={{ color: currentTurn === 1 ? c4Theme.p1.color : c4Theme.p2.color }}
+                  />
+                )}
+              </button>
+            ))}
           </div>
-        </div>
-      </div>
 
-      {/* Board Column Drop Guide */}
-      <div className="w-full max-w-lg grid grid-cols-7 gap-2 px-3 mb-2">
-        {[0, 1, 2, 3, 4, 5, 6].map((col) => (
-          <div 
-            key={col} 
-            className="flex justify-center cursor-pointer"
-            onClick={() => handleDrop(col)}
-            onMouseEnter={() => setHoveredCol(col)}
-            onMouseLeave={() => setHoveredCol(null)}
+          <div
+            className="p-2 sm:p-3.5 rounded-2xl border-2 shadow-2xl max-h-[calc(100%-1.5rem)] aspect-[7/6]"
+            style={{
+              backgroundColor: c4Theme.boardBg,
+              borderColor: c4Theme.boardBorder,
+              boxShadow: c4Theme.boardGlow
+            }}
           >
-            {hoveredCol === col && isMyTurn && !winner ? (
-              <ArrowDown 
-                className="w-5 h-5 animate-bounce" 
-                style={{ color: currentTurn === 1 ? c4Theme.p1.color : c4Theme.p2.color }}
-              />
-            ) : (
-              <div className="w-5 h-5" />
-            )}
-          </div>
-        ))}
-      </div>
+            <div className="grid grid-cols-7 grid-rows-6 gap-1 sm:gap-2 w-full h-full">
+              {board.map((row, r) =>
+                row.map((cell, c) => {
+                  const isWin = isWinningCell(r, c);
+                  let chipBg = c4Theme.slotEmpty;
+                  let chipGlow = 'none';
+                  if (cell === 1) {
+                    chipBg = c4Theme.p1.color;
+                    chipGlow = isWin ? c4Theme.winningGlow : c4Theme.p1.glow;
+                  } else if (cell === 2) {
+                    chipBg = c4Theme.p2.color;
+                    chipGlow = isWin ? c4Theme.winningGlow : c4Theme.p2.glow;
+                  }
 
-      {/* The 7x6 Connect 4 Grid */}
-      <div 
-        className="p-3.5 sm:p-5 rounded-3xl border shadow-2xl relative"
-        style={{
-          backgroundColor: c4Theme.boardBg,
-          borderColor: c4Theme.boardBorder,
-          boxShadow: c4Theme.boardGlow
-        }}
-      >
-        <div className="grid grid-cols-7 gap-2 sm:gap-3">
-          {board.map((row, r) =>
-            row.map((cell, c) => {
-              const isWin = isWinningCell(r, c);
-              let chipBg = c4Theme.slotEmpty;
-              let chipGlow = 'none';
-              let chipBorder = 'border-black/50';
-
-              if (cell === 1) {
-                chipBg = c4Theme.p1.color;
-                chipGlow = isWin ? c4Theme.winningGlow : c4Theme.p1.glow;
-                chipBorder = 'border-rose-400';
-              } else if (cell === 2) {
-                chipBg = c4Theme.p2.color;
-                chipGlow = isWin ? c4Theme.winningGlow : c4Theme.p2.glow;
-                chipBorder = 'border-cyan-300';
-              }
-
-              return (
-                <div
-                  key={`${r}-${c}`}
-                  onClick={() => handleDrop(c)}
-                  onMouseEnter={() => setHoveredCol(c)}
-                  onMouseLeave={() => setHoveredCol(null)}
-                  className="w-10 h-10 sm:w-14 sm:h-14 rounded-full border-2 flex items-center justify-center cursor-pointer transition-transform duration-200 hover:scale-95 shadow-inner relative overflow-hidden"
-                  style={{
-                    backgroundColor: chipBg,
-                    borderColor: isWin ? '#ffea00' : 'rgba(255, 255, 255, 0.1)',
-                    boxShadow: chipGlow
-                  }}
-                >
-                  {cell !== 0 && (
-                    <div className="w-5/6 h-5/6 rounded-full border border-white/20 shadow-inner flex items-center justify-center">
-                      <div className="w-1/2 h-1/2 rounded-full border border-black/20" />
-                    </div>
-                  )}
-                  {cell === 0 && hoveredCol === c && isMyTurn && (
-                    <div 
-                      className="w-full h-full rounded-full opacity-20"
-                      style={{ backgroundColor: currentTurn === 1 ? c4Theme.p1.color : c4Theme.p2.color }}
+                  return (
+                    <button
+                      type="button"
+                      key={`${r}-${c}`}
+                      onClick={() => handleDrop(c)}
+                      onMouseEnter={() => setHoveredCol(c)}
+                      onMouseLeave={() => setHoveredCol(null)}
+                      aria-label={`Drop in column ${c + 1}`}
+                      className="w-8 h-8 sm:w-11 sm:h-11 md:w-12 md:h-12 rounded-full border-2 flex items-center justify-center transition-transform active:scale-90"
+                      style={{
+                        backgroundColor: chipBg,
+                        borderColor: isWin ? '#ffea00' : 'rgba(255, 255, 255, 0.12)',
+                        boxShadow: chipGlow
+                      }}
                     />
-                  )}
-                </div>
-              );
-            })
-          )}
+                  );
+                })
+              )}
+            </div>
+          </div>
         </div>
-      </div>
 
-      {/* Bottom Status Tip */}
-      <div className="mt-5 text-center text-xs font-bold text-gray-400">
-        {winner ? (
-          <span className="text-sm font-extrabold text-yellow-400">Match Concluded!</span>
-        ) : isMyTurn ? (
-          <span className="text-sm font-extrabold animate-pulse" style={{ color: theme.primary }}>
-            YOUR TURN - Select a column to drop your chip!
-          </span>
-        ) : (
-          <span>Opponent is selecting a column...</span>
-        )}
+        {/* Player 2 / Bot Card */}
+        <div
+          className={`w-[100px] sm:w-[140px] p-2.5 rounded-xl border-2 transition-all shrink-0 ${
+            currentTurn === 2 && !winner ? 'scale-[1.03]' : 'opacity-75'
+          }`}
+          style={{
+            backgroundColor: '#0b1020',
+            borderColor: currentTurn === 2 && !winner ? c4Theme.p2.color : theme.border
+          }}
+        >
+          <div className="flex flex-col items-center text-center gap-1.5">
+            <div
+              className="w-9 h-9 rounded-lg flex items-center justify-center border-2"
+              style={{ borderColor: c4Theme.p2.color, backgroundColor: `${c4Theme.p2.color}22` }}
+            >
+              {isBot ? (
+                <Bot className="w-5 h-5" style={{ color: c4Theme.p2.color }} />
+              ) : (
+                <UserRound className="w-5 h-5" style={{ color: c4Theme.p2.color }} />
+              )}
+            </div>
+            <div className="font-bold text-[11px] sm:text-xs text-white truncate max-w-full">
+              {p2User?.username || (isBot ? 'NexusBot' : 'Player 2')}
+            </div>
+            <div className="w-3.5 h-3.5 rounded-full" style={{ backgroundColor: c4Theme.p2.color }} />
+            <div className="text-[9px] font-bold uppercase text-slate-400">
+              {currentTurn === 2 && !winner ? 'Moving' : 'Ready'}
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );
 }
-

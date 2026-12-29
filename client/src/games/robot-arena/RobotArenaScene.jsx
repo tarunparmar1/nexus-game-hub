@@ -15,11 +15,11 @@ const WEAPON_COLORS = {
 };
 
 
-function RobotModel({ robot, revealed, isShooting }) {
+const RobotModel = React.memo(function RobotModel({ robot, revealed, isShooting, quality = 'medium' }) {
   const ref = useRef();
-  const prevPos = useRef({ x: robot.x, z: robot.z });
+  const prevXRef = useRef(robot.x);
+  const prevZRef = useRef(robot.z);
   const targetVec = useRef(new THREE.Vector3());
-  const [moving, setMoving] = useState(false);
   const isStealth = robot.activeSkills?.includes('stealth');
   const hasShield = robot.activeSkills?.includes('shield');
   const isOvercharge = robot.activeSkills?.includes('overcharge');
@@ -30,15 +30,13 @@ function RobotModel({ robot, revealed, isShooting }) {
       ref.current.position.lerp(targetVec.current, 0.45);
       ref.current.rotation.y = robot.yaw;
     }
-    const moved = Math.hypot(robot.x - prevPos.current.x, robot.z - prevPos.current.z);
-    prevPos.current = { x: robot.x, z: robot.z };
-    const nowMoving = moved > 0.025;
-    if (nowMoving !== moving) setMoving(nowMoving);
+    prevXRef.current = robot.x;
+    prevZRef.current = robot.z;
   });
 
   if (!robot.alive) return null;
   const opacity = isStealth && !revealed ? 0.2 : 1;
-  const weaponCol = WEAPON_COLORS[robot.weapon] || '#00f0ff';
+  const isMoving = Math.abs(robot.x - prevXRef.current) + Math.abs(robot.z - prevZRef.current) > 0.025;
 
   return (
     <group ref={ref} position={[robot.x, robot.y, robot.z]}>
@@ -49,7 +47,7 @@ function RobotModel({ robot, revealed, isShooting }) {
           targetHeight={2.2}
           groundOffset={-1.2}
           gunLength={1.15}
-          isMoving={moving}
+          isMoving={isMoving}
           isJumping={robot.y > 1.4}
           isShooting={isShooting}
           isReloading={Boolean(robot.reloading)}
@@ -61,17 +59,24 @@ function RobotModel({ robot, revealed, isShooting }) {
       {/* Shield Bubble or 3s Respawn Spawn Protection */}
       {(hasShield || robot.spawnProtected) && (
         <mesh>
-          <sphereGeometry args={[1.4, 16, 16]} />
+          <sphereGeometry args={[1.4, 12, 12]} />
           <meshBasicMaterial color={robot.spawnProtected ? '#38bdf8' : '#00d4ff'} transparent opacity={robot.spawnProtected ? 0.35 : 0.28} wireframe />
         </mesh>
       )}
-      {/* Username & Health Bar */}
-      <Text position={[0, 1.72, 0]} fontSize={0.42} color={revealed ? '#ffea00' : '#ffffff'} anchorX="center" anchorY="middle" outlineWidth={0.04} outlineColor="#000">
-        {`${robot.username} (${robot.hp})`}
-      </Text>
+      {/* Username & Health Label (skip heavy Troika SDF outline on low quality) */}
+      {quality !== 'low' ? (
+        <Text position={[0, 1.72, 0]} fontSize={0.42} color={revealed ? '#ffea00' : '#ffffff'} anchorX="center" anchorY="middle" outlineWidth={0.04} outlineColor="#000">
+          {`${robot.username} (${robot.hp})`}
+        </Text>
+      ) : (
+        <mesh position={[0, 1.65, 0]}>
+          <planeGeometry args={[1.2 * Math.max(0.05, (robot.hp || 0) / (robot.maxHp || 200)), 0.14]} />
+          <meshBasicMaterial color={revealed ? '#ffea00' : '#22c55e'} side={THREE.DoubleSide} />
+        </mesh>
+      )}
     </group>
   );
-}
+});
 
 function FirstPersonCamera({ myRobot, localLookRef, activeWeapon, aiming, isShooting }) {
   const { camera } = useThree();
@@ -173,6 +178,7 @@ export default function RobotArenaScene({ gameState, myId, colors, localLookRef,
           robot={r}
           revealed={Boolean(scanActive)}
           isShooting={tracers.some(t => t.shooterId === r.id)}
+          quality={quality}
         />
       ))}
 

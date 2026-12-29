@@ -24,17 +24,17 @@ function lerpAngle(current, target, t) {
   return current + diff * t;
 }
 
-const BoostPad = React.memo(function BoostPad({ pad, color }) {
+const BoostPad = React.memo(function BoostPad({ pad, color, animate = true }) {
   const ringRef = useRef();
   useFrame((_, delta) => {
-    if (ringRef.current && pad.active) {
+    if (animate && ringRef.current && pad.active) {
       ringRef.current.rotation.z += delta * 2.2;
     }
   });
   return (
     <group position={[pad.x, 0.08, pad.z]}>
       <mesh rotation={[-Math.PI / 2, 0, 0]}>
-        <circleGeometry args={[pad.big ? 1.65 : 1.05, 24]} />
+        <circleGeometry args={[pad.big ? 1.65 : 1.05, 16]} />
         <meshBasicMaterial color={pad.active ? color : '#1f2937'} transparent opacity={pad.active ? 0.85 : 0.3} />
       </mesh>
       {pad.active && (
@@ -47,7 +47,7 @@ const BoostPad = React.memo(function BoostPad({ pad, color }) {
   );
 });
 
-const CyberBall = React.memo(function CyberBall({ ball, glowColor, ballRadius }) {
+const CyberBall = React.memo(function CyberBall({ ball, glowColor, ballRadius, castShadow = true }) {
   const ref = useRef();
   const shadowRef = useRef();
   const targetVec = useRef(new THREE.Vector3());
@@ -69,7 +69,7 @@ const CyberBall = React.memo(function CyberBall({ ball, glowColor, ballRadius })
   return (
     <>
       <group ref={ref} position={[0, ballRadius, 0]}>
-        <mesh castShadow>
+        <mesh castShadow={castShadow}>
           <icosahedronGeometry args={[ballRadius, 1]} />
           <meshStandardMaterial
             color="#f8fafc"
@@ -304,11 +304,17 @@ const CarMesh = React.memo(function CarMesh({ car, isMe, colors, quality = 'medi
         </mesh>
       )}
 
-      {/* Username Tag */}
-      {!isMe && (
+      {/* Username Tag (skip heavy Troika SDF outline on low quality) */}
+      {!isMe && quality !== 'low' && (
         <Text position={[0, 2.35, 0]} fontSize={0.72} color={teamCol} anchorX="center" anchorY="middle" outlineWidth={0.05} outlineColor="#000">
           {car.username}
         </Text>
+      )}
+      {!isMe && quality === 'low' && (
+        <mesh position={[0, 2.2, 0]}>
+          <planeGeometry args={[1.6, 0.24]} />
+          <meshBasicMaterial color={teamCol} side={THREE.DoubleSide} />
+        </mesh>
       )}
     </group>
   );
@@ -322,7 +328,8 @@ function FollowCamera({ myCar, ball, ballCam, arena }) {
   useFrame((_, delta) => {
     const smooth = Math.min(1, delta * 8.5);
     if (!myCar) {
-      camera.position.lerp(new THREE.Vector3(0, arena.height + 8, -arena.halfLength - 6), smooth);
+      targetPos.set(0, arena.height + 8, -arena.halfLength - 6);
+      camera.position.lerp(targetPos, smooth);
       camera.lookAt(0, 2, 0);
       return;
     }
@@ -383,10 +390,10 @@ export default function RocketLeagueScene({ gameState, myId, colors, ballCam, qu
       )}
 
       <ProFootballStadium colors={colors} score={gameState?.score} arena={arena} quality={quality} />
-      <CyberBall ball={ball} glowColor={colors.ballGlow} ballRadius={arena.ballRadius} />
+      <CyberBall ball={ball} glowColor={colors.ballGlow} ballRadius={arena.ballRadius} castShadow={quality !== 'low'} />
 
       {pads.map(p => (
-        <BoostPad key={p.id} pad={p} color={colors.boostPad} />
+        <BoostPad key={p.id} pad={p} color={colors.boostPad} animate={quality !== 'low'} />
       ))}
 
       {cars.map(car => (

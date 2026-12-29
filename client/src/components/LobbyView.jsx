@@ -1,4 +1,4 @@
-import React, { useState, Suspense, lazy } from 'react';
+import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { useSocket } from '../context/SocketContext';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../theme/ThemeContext';
@@ -93,7 +93,7 @@ const FEATURED_MAPS = [
   { id: 'futuristic_arena', name: 'Futuristic Arena', tag: 'Sci-Fi Lab', image: '/images/maps/futuristic_arena.jpg', accent: '#a855f7' }
 ];
 
-export default function LobbyView() {
+export default function LobbyView({ onOverlayChange = null }) {
   const {
     publicRooms,
     inQueue,
@@ -129,6 +129,16 @@ export default function LobbyView() {
   const [joinPasswordInput, setJoinPasswordInput] = useState('');
   const [joinError, setJoinError] = useState('');
   const [garageOpen, setGarageOpen] = useState(false);
+
+  // Tell App when Garage or Create Room modal is open so Navbar/Footer stay hidden
+  useEffect(() => {
+    if (onOverlayChange) {
+      onOverlayChange(Boolean(garageOpen || createModalOpen));
+    }
+    return () => {
+      if (onOverlayChange) onOverlayChange(false);
+    };
+  }, [garageOpen, createModalOpen, onOverlayChange]);
 
   const activeCreateGame = GAMES.find(g => g.id === selectedGameForCreate) || GAMES[0];
 

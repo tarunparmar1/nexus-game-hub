@@ -39,6 +39,15 @@ function MainContent() {
   const [profileOpen, setProfileOpen] = useState(false);
   const [leaderboardOpen, setLeaderboardOpen] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
+  const [lobbyOverlayOpen, setLobbyOverlayOpen] = useState(false);
+
+  const isHomepage =
+    !gameActive &&
+    !currentRoom &&
+    !profileOpen &&
+    !leaderboardOpen &&
+    !authOpen &&
+    !lobbyOverlayOpen;
 
   // Best-effort landscape orientation lock when entering a game on mobile devices
   useEffect(() => {
@@ -77,8 +86,8 @@ function MainContent() {
 
   return (
     <div className="min-h-screen flex flex-col transition-colors duration-300">
-      {/* When playing any game, hide Navbar so ONLY the game screen is shown */}
-      {!gameActive && (
+      {/* Show Navbar ONLY on the Homepage — hide in games, garage, create room, lobby & modals */}
+      {isHomepage && (
         <Navbar
           onOpenProfile={() => setProfileOpen(true)}
           onOpenLeaderboard={() => setLeaderboardOpen(true)}
@@ -91,7 +100,7 @@ function MainContent() {
           renderGame()
         ) : (
           <>
-            <LobbyView />
+            <LobbyView onOverlayChange={setLobbyOverlayOpen} />
             {currentRoom && currentRoom.status === 'waiting' && <RoomLobbyModal />}
           </>
         )}
@@ -104,10 +113,10 @@ function MainContent() {
       <GameOverModal />
 
       {/* Mobile Horizontal View Helper */}
-      {!gameActive && <OrientationHint globalMode />}
+      {isHomepage && <OrientationHint globalMode />}
 
-      {/* Hide Footer during active gameplay */}
-      {!gameActive && (
+      {/* Show Footer ONLY on the Homepage */}
+      {isHomepage && (
         <footer className="border-t py-6 text-center text-xs text-gray-500 border-white/5">
           <p className="font-['Chakra_Petch'] font-semibold tracking-wider">
             NEXUS MULTIPLAYER GAME HUB • REAL-TIME MATCHMAKING • SMART AI BOTS • ELO RATINGS
