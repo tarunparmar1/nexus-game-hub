@@ -11,6 +11,7 @@ import { SnakeDuelGame } from './games/snake.js';
 import { RacingGame } from './games/racing.js';
 import { RocketLeagueGame } from './games/rocketLeague.js';
 import { RobotArenaGame } from './games/robotArena.js';
+import { AirHockeyGame } from './games/airHockey.js';
 import { GAME_CONFIG } from './matchmaking.js';
 
 export function setupSocketHandlers(io, mm) {
@@ -356,6 +357,13 @@ export function setupSocketHandlers(io, mm) {
       game.handleDirection(playerNum, dir);
     });
 
+    // --- 5B. AIR HOCKEY ARENA ---
+    socket.on('ah_input', ({ code, input }) => {
+      const game = mm.activeGames.get(code);
+      if (!game || game.gameType !== 'air_hockey') return;
+      game.handleInput(user.id, input);
+    });
+
     // --- 6. CYBER RACING ---
     socket.on('racing_input', ({ code, inputs }) => {
       const game = mm.activeGames.get(code);
@@ -592,6 +600,18 @@ function launchGame(io, mm, code) {
         state: gameInstance.getState()
       });
       startSnakeLoop(io, mm, code, gameInstance, room);
+      break;
+
+    case 'air_hockey':
+      gameInstance = new AirHockeyGame(code, room.players, {
+        duration: room.settings?.duration || 180
+      });
+      mm.activeGames.set(code, gameInstance);
+      io.to(code).emit('game_started', {
+        gameType: 'air_hockey',
+        state: gameInstance.getState()
+      });
+      startAirHockeyLoop(io, mm, code);
       break;
 
     case 'racing':
@@ -867,4 +887,48 @@ function handleGameOver(io, mm, code, gameType, winnerNum, players, isDraw = fal
     room.status = 'finished';
     mm.broadcastPublicRooms();
   }
+}
+
+// NEXUS Air Hockey Arena Physics Loop (30 Hz Physics, ~20 Hz Broadcast)
+function startAirHockeyLoop(io, mm, code) {
+  if (mm.airHockeyTickIntervals.has(code)) {
+    clearInterval(mm.airHockeyTickIntervals.get(code));
+  }
+  let lastBroadcast = 0;
+  const interval = setInterval(() => {
+    const activeGame = mm.activeGames.get(code);
+    if (!activeGame || activeGame.finished) {
+      clearInterval(interval);
+      mm.airHockeyTickIntervals.delete(code);
+      if (activeGame && activeGame.finished) {
+        const res = activeGame.getResults();
+        const { matchRecord, updatedUsers } = db.recordFFAMatch(res);
+        io.to(code).emit('game_over', {
+          gameType: 'air_hockey',
+          mode: 'ffa',
+          winnerId: res.winnerId,
+          isDraw: res.isDraw,
+          rankings: res.rankings,
+          participants: matchRecord.participants,
+          matchRecord,
+          updatedUsers
+        });
+        const room = mm.rooms.get(code);
+        if (room) {
+          room.status = 'finished';
+          mm.broadcastPublicRooms();
+        }
+      }
+      return;
+    }
+
+    activeGame.tick(1 / 30);
+    const now = Date.now();
+    if (activeGame.events.length > 0 || now - lastBroadcast >= 50) {
+      lastBroadcast = now;
+      io.to(code).emit('ah_snapshot', activeGame.getState());
+    }
+  }, 33);
+
+  mm.airHockeyTickIntervals.set(code, interval);
 }

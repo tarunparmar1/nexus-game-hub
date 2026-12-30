@@ -83,14 +83,40 @@ button, a, select, input {
   padding-right: env(safe-area-inset-right, 0px);
 }
 
-/* Mobile landscape optimizations (568x320, 667x375, 740x360, 844x390, 915x412) */
-@media (orientation: landscape) and (max-height: 500px) {
-  .modal-landscape-fit {
-    max-height: calc(100dvh - 16px) !important;
+/* Dynamic responsive Connect 4 board sizing (portrait + landscape + desktop) */
+.c4-board-frame {
+  width: min(calc((100dvh - 205px) * 7 / 6), calc(100dvw - 24px), 520px);
+}
+@media screen and (orientation: landscape) {
+  .c4-board-frame {
+    width: min(calc((100dvh - 96px) * 7 / 6), calc(100dvw - 260px), 540px);
   }
 }
 
-@media (orientation: landscape) and (max-height: 400px) {
+/* Dynamic responsive Find Diamond 10x10 grid sizing */
+.diamond-grid-frame {
+  width: min(calc(100dvh - 250px), calc(100dvw - 28px), 370px);
+}
+.diamond-grid-battle {
+  width: min(calc((100dvh - 210px) / 2), calc(100dvw - 28px), 340px);
+}
+@media screen and (orientation: landscape) {
+  .diamond-grid-frame {
+    width: min(calc(100dvh - 86px), calc(100dvw - 290px), 420px);
+  }
+  .diamond-grid-battle {
+    width: min(calc(100dvh - 102px), calc((100dvw - 220px) / 2), 380px);
+  }
+}
+
+/* Mobile landscape optimizations (740x360, 844x390, 915x412, 568x320) */
+@media screen and (orientation: landscape) and (max-height: 500px) {
+  .modal-landscape-fit {
+    max-height: calc(100dvh - 14px) !important;
+  }
+}
+
+@media screen and (orientation: landscape) and (max-height: 400px) {
   .compact-landscape-pad {
     padding: 0.375rem !important;
   }

@@ -73,6 +73,7 @@ export default function RoomLobbyModal() {
   const gameNames = {
     rocket_league: 'NEXUS Rocket League – Cyberball Arena',
     robot_arena: 'NEXUS Robot Arena – Cyber Warfare',
+    air_hockey: 'NEXUS Air Hockey Arena (2–4P)',
     connect4: 'Connect 4 Master',
     battleship: 'Find Diamond',
     snake: 'Cyber Snake: Arena Duel'
@@ -85,9 +86,9 @@ export default function RoomLobbyModal() {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-md animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/85 backdrop-blur-md animate-in fade-in duration-200">
       <div
-        className="relative w-full max-w-5xl rounded-3xl border shadow-2xl overflow-hidden flex flex-col md:flex-row max-h-[92vh]"
+        className="modal-landscape-fit relative w-full max-w-5xl rounded-2xl sm:rounded-3xl border shadow-2xl overflow-hidden flex flex-col landscape:flex-row md:flex-row max-h-[calc(100dvh-16px)]"
         style={{
           backgroundColor: theme.bgCard,
           borderColor: theme.border,

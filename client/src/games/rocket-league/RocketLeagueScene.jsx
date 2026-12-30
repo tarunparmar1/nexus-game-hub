@@ -24,22 +24,22 @@ function lerpAngle(current, target, t) {
   return current + diff * t;
 }
 
-const BoostPad = React.memo(function BoostPad({ pad, color, animate = true }) {
+const BoostPad = React.memo(function BoostPad({ x, z, active, big, color, animate = true }) {
   const ringRef = useRef();
   useFrame((_, delta) => {
-    if (animate && ringRef.current && pad.active) {
+    if (animate && ringRef.current && active) {
       ringRef.current.rotation.z += delta * 2.2;
     }
   });
   return (
-    <group position={[pad.x, 0.08, pad.z]}>
+    <group position={[x, 0.08, z]}>
       <mesh rotation={[-Math.PI / 2, 0, 0]}>
-        <circleGeometry args={[pad.big ? 1.65 : 1.05, 16]} />
-        <meshBasicMaterial color={pad.active ? color : '#1f2937'} transparent opacity={pad.active ? 0.85 : 0.3} />
+        <circleGeometry args={[big ? 1.65 : 1.05, 16]} />
+        <meshBasicMaterial color={active ? color : '#1f2937'} transparent opacity={active ? 0.85 : 0.3} />
       </mesh>
-      {pad.active && (
+      {active && (
         <mesh ref={ringRef} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.15, 0]}>
-          <ringGeometry args={[pad.big ? 1.2 : 0.7, pad.big ? 1.6 : 1.0, 6]} />
+          <ringGeometry args={[big ? 1.2 : 0.7, big ? 1.6 : 1.0, 6]} />
           <meshBasicMaterial color="#ffffff" transparent opacity={0.85} />
         </mesh>
       )}
@@ -47,19 +47,22 @@ const BoostPad = React.memo(function BoostPad({ pad, color, animate = true }) {
   );
 });
 
-const CyberBall = React.memo(function CyberBall({ ball, glowColor, ballRadius, castShadow = true }) {
+const CyberBall = React.memo(function CyberBall({ stateRef, glowColor, ballRadius, castShadow = true }) {
   const ref = useRef();
   const shadowRef = useRef();
   const targetVec = useRef(new THREE.Vector3());
 
-  useFrame(() => {
-    if (ref.current && ball) {
+  useFrame((_, delta) => {
+    const ball = stateRef.current?.ball;
+    if (!ball) return;
+    const lerpF = Math.min(1, delta * 22);
+    if (ref.current) {
       targetVec.current.set(ball.x, ball.y, ball.z);
-      ref.current.position.lerp(targetVec.current, 0.5);
+      ref.current.position.lerp(targetVec.current, lerpF);
       ref.current.rotation.x = ball.rx || 0;
       ref.current.rotation.z = ball.rz || 0;
     }
-    if (shadowRef.current && ball) {
+    if (shadowRef.current) {
       shadowRef.current.position.set(ball.x, 0.06, ball.z);
       const scale = Math.max(0.32, 1 - (ball.y - ballRadius) / 28);
       shadowRef.current.scale.set(scale, scale, 1);
@@ -222,7 +225,7 @@ function ProceduralCarBody({ car, teamCol, wheelRefs }) {
   );
 }
 
-const CarMesh = React.memo(function CarMesh({ car, isMe, colors, quality = 'medium' }) {
+const CarMesh = React.memo(function CarMesh({ car, stateRef, isMe, colors, quality = 'medium' }) {
   const groupRef = useRef();
   const bodyRef = useRef();
   const wheelRefs = useRef([]);
@@ -235,16 +238,25 @@ const CarMesh = React.memo(function CarMesh({ car, isMe, colors, quality = 'medi
   const hasNitro = car.activeSkills?.includes('nitro');
   const modelCfg = getModelConfig('cars', car.modelId || 'cyber_blue_car');
 
+  // Stable memoized config so CarModel never re-runs material setup on snapshot ticks
+  const stableCarConfig = useMemo(() => ({
+    ...(car.carConfig || {}),
+    bodyColor: car.carConfig?.bodyColor || car.color || teamCol
+  }), [car.carConfig, car.color, teamCol]);
+
   useFrame((_, delta) => {
     if (!groupRef.current) return;
-    targetVec.current.set(car.x, car.y, car.z);
-    groupRef.current.position.lerp(targetVec.current, 0.45);
-    smoothYaw.current = lerpAngle(smoothYaw.current, car.yaw || 0, Math.min(1, delta * 18));
+    // Read latest server snapshot directly from ref for smooth 60fps interpolation without React re-renders
+    const liveCar = stateRef?.current?.cars?.find(c => c.id === car.id) || car;
+    const lerpF = Math.min(1, delta * 18);
+    targetVec.current.set(liveCar.x, liveCar.y, liveCar.z);
+    groupRef.current.position.lerp(targetVec.current, lerpF);
+    smoothYaw.current = lerpAngle(smoothYaw.current, liveCar.yaw || 0, lerpF);
     groupRef.current.rotation.y = smoothYaw.current;
-    groupRef.current.rotation.x = car.pitch || 0;
-    groupRef.current.rotation.z = car.roll || 0;
+    groupRef.current.rotation.x = liveCar.pitch || 0;
+    groupRef.current.rotation.z = liveCar.roll || 0;
 
-    spinRef.current += (car.speed || 0) * 0.16 * delta;
+    spinRef.current += (liveCar.speed || 0) * 0.16 * delta;
     if (bodyRef.current) {
       bodyRef.current.position.y = Math.sin(spinRef.current * 0.65) * 0.03;
     }
@@ -252,7 +264,7 @@ const CarMesh = React.memo(function CarMesh({ car, isMe, colors, quality = 'medi
       if (!w) return;
       w.rotation.x = spinRef.current;
       if (i < 2) {
-        w.rotation.y = car.drifting ? 0.32 : 0;
+        w.rotation.y = liveCar.drifting ? 0.32 : 0;
       }
     });
   });
@@ -265,12 +277,10 @@ const CarMesh = React.memo(function CarMesh({ car, isMe, colors, quality = 'medi
         {modelCfg?.path ? (
           <CarModel
             modelId={modelCfg.id}
-            config={{
-              ...(car.carConfig || {}),
-              bodyColor: car.carConfig?.bodyColor || car.color || teamCol
-            }}
+            config={stableCarConfig}
             targetLength={modelCfg.targetLength || 4.3}
             groundOffset={-0.7}
+            quality={quality}
           />
         ) : (
           fallbackCar
@@ -320,13 +330,18 @@ const CarMesh = React.memo(function CarMesh({ car, isMe, colors, quality = 'medi
   );
 });
 
-function FollowCamera({ myCar, ball, ballCam, arena }) {
+function FollowCamera({ stateRef, myId, ballCam, arena }) {
   const { camera } = useThree();
   const targetPos = useMemo(() => new THREE.Vector3(), []);
   const lookAtVec = useMemo(() => new THREE.Vector3(), []);
 
   useFrame((_, delta) => {
     const smooth = Math.min(1, delta * 8.5);
+    const live = stateRef.current;
+    const cars = live?.cars || [];
+    const myCar = cars.find(c => c.id === myId) || cars[0];
+    const ball = live?.ball;
+
     if (!myCar) {
       targetPos.set(0, arena.height + 8, -arena.halfLength - 6);
       camera.position.lerp(targetPos, smooth);
@@ -356,12 +371,12 @@ function FollowCamera({ myCar, ball, ballCam, arena }) {
   return null;
 }
 
-export default function RocketLeagueScene({ gameState, myId, colors, ballCam, quality = 'medium', statsRef = null }) {
+export default function RocketLeagueScene({ gameState, stateRef, myId, colors, ballCam, quality = 'medium', statsRef = null }) {
   const arena = gameState?.arena || DEFAULT_ARENA;
   const cars = gameState?.cars || [];
-  const ball = gameState?.ball || { x: 0, y: arena.ballRadius, z: 0 };
   const pads = gameState?.boostPads || [];
-  const myCar = cars.find(c => c.id === myId) || cars[0];
+  const scoreBlue = gameState?.score?.blue ?? 0;
+  const scoreOrange = gameState?.score?.orange ?? 0;
 
   return (
     <>
@@ -389,18 +404,18 @@ export default function RocketLeagueScene({ gameState, myId, colors, ballCam, qu
         </>
       )}
 
-      <ProFootballStadium colors={colors} score={gameState?.score} arena={arena} quality={quality} />
-      <CyberBall ball={ball} glowColor={colors.ballGlow} ballRadius={arena.ballRadius} castShadow={quality !== 'low'} />
+      <ProFootballStadium colors={colors} scoreBlue={scoreBlue} scoreOrange={scoreOrange} arena={arena} quality={quality} />
+      <CyberBall stateRef={stateRef} glowColor={colors.ballGlow} ballRadius={arena.ballRadius} castShadow={quality !== 'low'} />
 
       {pads.map(p => (
-        <BoostPad key={p.id} pad={p} color={colors.boostPad} animate={quality !== 'low'} />
+        <BoostPad key={p.id} x={p.x} z={p.z} active={p.active} big={p.big} color={colors.boostPad} animate={quality !== 'low'} />
       ))}
 
       {cars.map(car => (
-        <CarMesh key={car.id} car={car} isMe={car.id === myId} colors={colors} quality={quality} />
+        <CarMesh key={car.id} car={car} stateRef={stateRef} isMe={car.id === myId} colors={colors} quality={quality} />
       ))}
 
-      <FollowCamera myCar={myCar} ball={ball} ballCam={ballCam} arena={arena} />
+      <FollowCamera stateRef={stateRef} myId={myId} ballCam={ballCam} arena={arena} />
       {statsRef && <PerfStatsSampler statsRef={statsRef} />}
     </>
   );

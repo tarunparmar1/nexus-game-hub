@@ -12,7 +12,8 @@ export const GAME_CONFIG = {
   snake: { minPlayers: 2, maxPlayers: 2, isTeam: false, hasDuration: false, hasRounds: true },
   racing: { minPlayers: 2, maxPlayers: 2, isTeam: false, hasDuration: false, hasRounds: true },
   rocket_league: { minPlayers: 2, maxPlayers: 8, isTeam: true, hasDuration: true, hasRounds: false, defaultDuration: 300 },
-  robot_arena: { minPlayers: 2, maxPlayers: 8, isTeam: false, hasDuration: true, hasRounds: false, defaultDuration: 300 }
+  robot_arena: { minPlayers: 2, maxPlayers: 8, isTeam: false, hasDuration: true, hasRounds: false, defaultDuration: 300 },
+  air_hockey: { minPlayers: 2, maxPlayers: 4, isTeam: false, hasDuration: true, hasRounds: false, defaultDuration: 180 }
 };
 
 export class MatchmakingManager {
@@ -26,7 +27,8 @@ export class MatchmakingManager {
       snake: [],
       racing: [],
       rocket_league: [],
-      robot_arena: []
+      robot_arena: [],
+      air_hockey: []
     };
     this.rooms = new Map(); // roomCode -> Room Object
     this.activeGames = new Map(); // roomCode -> Game Instance
@@ -35,6 +37,7 @@ export class MatchmakingManager {
     this.racingTickIntervals = new Map(); // roomCode -> intervalId
     this.rocketLeagueTickIntervals = new Map();
     this.robotArenaTickIntervals = new Map();
+    this.airHockeyTickIntervals = new Map();
     this.countdownTimers = new Map();
     this.disconnectTimers = new Map(); // `${code}:${userId}` -> timeout
   }
@@ -539,6 +542,10 @@ export class MatchmakingManager {
     if (this.robotArenaTickIntervals.has(code)) {
       clearInterval(this.robotArenaTickIntervals.get(code));
       this.robotArenaTickIntervals.delete(code);
+    }
+    if (this.airHockeyTickIntervals.has(code)) {
+      clearInterval(this.airHockeyTickIntervals.get(code));
+      this.airHockeyTickIntervals.delete(code);
     }
     this.activeGames.delete(code);
   }

@@ -1,4 +1,5 @@
 import React, { Suspense, useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { Canvas } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import { useAuth } from '../context/AuthContext';
@@ -67,6 +68,16 @@ export default function GarageModal({ isOpen, onClose }) {
     }
   }, [user, isOpen]);
 
+  // Lock body scroll while full-screen Garage is open
+  useEffect(() => {
+    if (!isOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [isOpen]);
+
   if (!isOpen) return null;
 
   const robotModels = getModelsByCategory('robots');
@@ -94,14 +105,21 @@ export default function GarageModal({ isOpen, onClose }) {
     }
   };
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-1.5 sm:p-3 bg-black/90 backdrop-blur-md">
+  const modalContent = (
+    <div className="fixed inset-0 z-[9999] w-full h-[100dvh] m-0 p-0 flex flex-col overflow-hidden bg-[#060913]">
       <div
-        className="w-full max-w-6xl h-[96dvh] sm:h-[92dvh] rounded-2xl border-2 shadow-2xl overflow-hidden flex flex-col"
-        style={{ backgroundColor: theme.bgCard, borderColor: theme.border, color: theme.text }}
+        className="w-full h-full overflow-hidden flex flex-col"
+        style={{ backgroundColor: theme.bgCard, color: theme.text }}
       >
-        {/* Slim Responsive Header Bar (maximizes viewport height on horizontal phones) */}
-        <div className="px-3 sm:px-5 py-2 border-b-2 flex items-center justify-between gap-2 shrink-0" style={{ borderColor: theme.border }}>
+        {/* Full-Screen Header Bar */}
+        <div
+          className="px-3 sm:px-5 py-2 border-b-2 flex items-center justify-between gap-2 shrink-0"
+          style={{
+            borderColor: theme.border,
+            paddingLeft: 'max(0.75rem, env(safe-area-inset-left, 0px))',
+            paddingRight: 'max(0.75rem, env(safe-area-inset-right, 0px))'
+          }}
+        >
           <div className="flex items-center gap-2 min-w-0">
             <Sparkles className="w-4 h-4 shrink-0" style={{ color: theme.primary }} />
             <h2 className="font-pixel text-[11px] sm:text-sm font-bold tracking-wider truncate">3D GARAGE</h2>
@@ -153,8 +171,8 @@ export default function GarageModal({ isOpen, onClose }) {
             theme={theme}
           />
         ) : (
-          <div className="flex-1 flex flex-row overflow-hidden min-h-0">
-            <div className="relative flex-1 min-w-0 h-full bg-[#060911] border-r-2" style={{ borderColor: theme.border }}>
+          <div className="flex-1 flex flex-col landscape:flex-row md:flex-row overflow-hidden min-h-0">
+            <div className="relative flex-1 min-w-0 min-h-[210px] landscape:min-h-0 bg-[#060911] border-b-2 landscape:border-b-0 landscape:border-r-2 md:border-b-0 md:border-r-2" style={{ borderColor: theme.border }}>
               <Canvas shadows dpr={[1, 1.5]} camera={{ position: [2.8, 1.4, 3.6], fov: 46 }}>
                 <Suspense fallback={null}>
                   <RobotPreviewStage color={robotColor} weaponType={previewWeapon} />
@@ -177,7 +195,7 @@ export default function GarageModal({ isOpen, onClose }) {
                 </button>
               </div>
             </div>
-            <div className="w-[240px] sm:w-[270px] md:w-80 p-3 flex flex-col justify-between gap-2 overflow-y-auto shrink-0">
+            <div className="w-full landscape:w-[260px] md:w-80 p-3 flex flex-col justify-between gap-2 overflow-y-auto shrink-0 min-h-0">
               <div className="space-y-3">
                 <div className="text-[10px] font-bold uppercase tracking-wider text-gray-400">Robot Skin</div>
                 <div className="grid grid-cols-1 gap-1.5">
@@ -227,4 +245,6 @@ export default function GarageModal({ isOpen, onClose }) {
       </div>
     </div>
   );
+
+  return typeof document !== 'undefined' ? createPortal(modalContent, document.body) : modalContent;
 }

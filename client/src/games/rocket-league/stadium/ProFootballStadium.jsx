@@ -370,7 +370,7 @@ function StadiumRoofStructure({ arena, blueColor, orangeColor, metalTex }) {
   );
 }
 
-function ProFootballStadium({ colors, score, arena, quality = 'medium' }) {
+function ProFootballStadium({ colors, scoreBlue = 0, scoreOrange = 0, arena, quality = 'medium' }) {
   const fieldW = arena.halfWidth * 2;
   const fieldL = arena.halfLength * 2;
   const lowerWallH = 3.8;
@@ -641,7 +641,7 @@ function ProFootballStadium({ colors, score, arena, quality = 'medium' }) {
         {[1, -1].map((face) => (
           <group key={face} position={[0, 0, face * 1.66]} rotation={[0, face === 1 ? 0 : Math.PI, 0]}>
             <Text position={[-4.6, 0.1, 0]} fontSize={2.1} color={blueCol} anchorX="center" anchorY="middle">
-              {String(score?.blue ?? 0)}
+              {String(scoreBlue)}
             </Text>
             <Text position={[-4.6, -1.45, 0]} fontSize={0.55} color="#cbd5e1" anchorX="center" anchorY="middle">
               BLUE
@@ -650,7 +650,7 @@ function ProFootballStadium({ colors, score, arena, quality = 'medium' }) {
               VS
             </Text>
             <Text position={[4.6, 0.1, 0]} fontSize={2.1} color={orangeCol} anchorX="center" anchorY="middle">
-              {String(score?.orange ?? 0)}
+              {String(scoreOrange)}
             </Text>
             <Text position={[4.6, -1.45, 0]} fontSize={0.55} color="#cbd5e1" anchorX="center" anchorY="middle">
               ORANGE

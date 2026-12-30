@@ -64,9 +64,9 @@ export default function GameOverModal() {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-in zoom-in-95 duration-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/85 backdrop-blur-md animate-in zoom-in-95 duration-200">
       <div 
-        className="relative w-full max-w-lg rounded-3xl border shadow-2xl overflow-hidden p-6 text-center space-y-5 max-h-[90vh] overflow-y-auto"
+        className="modal-landscape-fit relative w-full max-w-lg landscape:max-w-2xl rounded-2xl sm:rounded-3xl border shadow-2xl overflow-hidden p-4 sm:p-6 text-center space-y-4 max-h-[calc(100dvh-16px)] overflow-y-auto"
         style={{
           backgroundColor: theme.bgCard,
           borderColor: theme.border,

@@ -103,8 +103,9 @@ function ProceduralHoloCar({ config, groundOffset }) {
   );
 }
 
-function GLBCarInstance({ modelCfg, config, targetLength, groundOffset }) {
+function GLBCarInstance({ modelCfg, config, targetLength, groundOffset, quality = 'medium' }) {
   const gltf = useGLTF(modelCfg.path);
+  const isLow = quality === 'low';
   const matsRef = useRef({
     body: [],
     glass: [],
@@ -126,8 +127,8 @@ function GLBCarInstance({ modelCfg, config, targetLength, groundOffset }) {
 
     clone.traverse((child) => {
       if (!child.isMesh) return;
-      child.castShadow = true;
-      child.receiveShadow = true;
+      child.castShadow = !isLow;
+      child.receiveShadow = !isLow;
 
       const origMat = child.material;
       const matName = origMat?.name || '';
@@ -135,26 +136,34 @@ function GLBCarInstance({ modelCfg, config, targetLength, groundOffset }) {
       if (!matMap.has(origMat)) {
         let clonedMat;
         if (matName === 'mat5' || /body/i.test(matName) || matName === 'Mat') {
-          clonedMat = new THREE.MeshPhysicalMaterial({
-            name: `${matName}_custom_body`,
-            color: new THREE.Color('#0066FF'),
-            map: origMat?.map || null,
-            metalness: 0.72,
-            roughness: 0.25,
-            clearcoat: 0.85,
-            clearcoatRoughness: 0.12
-          });
+          // Use fast MeshStandardMaterial on low/medium; MeshPhysicalMaterial clearcoat on high only
+          clonedMat = quality === 'high'
+            ? new THREE.MeshPhysicalMaterial({
+                name: `${matName}_custom_body`,
+                color: new THREE.Color('#0066FF'),
+                map: origMat?.map || null,
+                metalness: 0.72,
+                roughness: 0.25,
+                clearcoat: 0.85,
+                clearcoatRoughness: 0.12
+              })
+            : new THREE.MeshStandardMaterial({
+                name: `${matName}_custom_body`,
+                color: new THREE.Color('#0066FF'),
+                map: origMat?.map || null,
+                metalness: 0.65,
+                roughness: 0.3
+              });
           clonedMat.userData.origMap = origMat?.map || null;
           body.push(clonedMat);
         } else if (matName === 'mat25' || /glass|window/i.test(matName)) {
-          clonedMat = new THREE.MeshPhysicalMaterial({
+          clonedMat = new THREE.MeshStandardMaterial({
             name: `${matName}_custom_glass`,
             color: new THREE.Color('#1b242c'),
             transparent: true,
             opacity: 0.72,
-            roughness: 0.08,
-            metalness: 0.1,
-            clearcoat: 1.0
+            roughness: 0.12,
+            metalness: 0.2
           });
           glass.push(clonedMat);
         } else if (matName === 'mat16' || matName === 'mat22' || /wheel|rim/i.test(matName)) {
@@ -203,7 +212,7 @@ function GLBCarInstance({ modelCfg, config, targetLength, groundOffset }) {
     const root = new THREE.Group();
     root.add(pivot);
     return { alignedRoot: root };
-  }, [gltf.scene, modelCfg.path, modelCfg.rotation, modelCfg.scale, modelCfg.targetLength, targetLength, groundOffset]);
+  }, [gltf.scene, modelCfg.path, modelCfg.rotation, modelCfg.scale, modelCfg.targetLength, targetLength, groundOffset, isLow, quality]);
 
   useEffect(() => {
     return () => {
@@ -213,40 +222,39 @@ function GLBCarInstance({ modelCfg, config, targetLength, groundOffset }) {
     };
   }, [alignedRoot]);
 
+  const merged = { ...DEFAULT_CAR_CONFIG, ...config };
+
+  // Depend on primitive values so new object references never trigger redundant GPU updates
   useEffect(() => {
-    const merged = { ...DEFAULT_CAR_CONFIG, ...config };
     const finish = PAINT_FINISHES.find(f => f.id === merged.paintFinish) || PAINT_FINISHES[2];
     const wheel = WHEEL_STYLES.find(w => w.id === merged.wheelStyle) || WHEEL_STYLES[0];
     const tint = WINDOW_TINTS.find(t => t.id === merged.windowTint) || WINDOW_TINTS[1];
     const tex = getCarBodyTexture(merged.texture, merged.bodyColor);
 
     for (const m of matsRef.current.body) {
-      if (tex) {
-        m.map = tex;
-        m.color.set('#ffffff');
-      } else {
-        m.map = m.userData?.origMap || null;
-        m.color.set(merged.bodyColor);
-      }
+      const nextMap = tex || m.userData?.origMap || null;
+      const mapChanged = m.map !== nextMap;
+      if (mapChanged) m.map = nextMap;
+      m.color.set(tex ? '#ffffff' : merged.bodyColor);
       m.metalness = finish.metalness;
       m.roughness = finish.roughness;
-      m.clearcoat = finish.clearcoat;
-      m.clearcoatRoughness = finish.clearcoatRoughness;
-      m.sheen = finish.sheen || 0;
-      m.needsUpdate = true;
+      if ('clearcoat' in m) {
+        m.clearcoat = finish.clearcoat;
+        m.clearcoatRoughness = finish.clearcoatRoughness;
+        m.sheen = finish.sheen || 0;
+      }
+      if (mapChanged) m.needsUpdate = true;
     }
 
     for (const m of matsRef.current.glass) {
       m.color.set(tint.color);
       m.opacity = tint.opacity;
-      m.needsUpdate = true;
     }
 
     for (const m of matsRef.current.trim) {
       m.color.set(wheel.color);
       m.metalness = wheel.metalness;
       m.roughness = wheel.roughness;
-      m.needsUpdate = true;
     }
 
     for (const m of matsRef.current.lights) {
@@ -255,7 +263,6 @@ function GLBCarInstance({ modelCfg, config, targetLength, groundOffset }) {
         m.emissive.set(merged.headlightColor);
         m.emissiveIntensity = 1.1;
       }
-      m.needsUpdate = true;
     }
 
     for (const m of matsRef.current.calipers) {
@@ -264,11 +271,17 @@ function GLBCarInstance({ modelCfg, config, targetLength, groundOffset }) {
         m.emissive.set(merged.caliperColor);
         m.emissiveIntensity = 0.65;
       }
-      m.needsUpdate = true;
     }
-  }, [config, alignedRoot]);
-
-  const merged = { ...DEFAULT_CAR_CONFIG, ...config };
+  }, [
+    alignedRoot,
+    merged.bodyColor,
+    merged.paintFinish,
+    merged.texture,
+    merged.wheelStyle,
+    merged.windowTint,
+    merged.headlightColor,
+    merged.caliperColor
+  ]);
 
   return (
     <group>
@@ -278,11 +291,12 @@ function GLBCarInstance({ modelCfg, config, targetLength, groundOffset }) {
   );
 }
 
-export default function CarModel({
+const CarModel = React.memo(function CarModel({
   modelId = 'cyber_blue_car',
   config = DEFAULT_CAR_CONFIG,
   targetLength = 4.3,
-  groundOffset = -0.45
+  groundOffset = -0.45,
+  quality = 'medium'
 }) {
   const modelCfg = getModelConfig('cars', modelId);
 
@@ -296,6 +310,9 @@ export default function CarModel({
       config={config}
       targetLength={targetLength}
       groundOffset={groundOffset}
+      quality={quality}
     />
   );
-}
+});
+
+export default CarModel;

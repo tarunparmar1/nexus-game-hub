@@ -42,28 +42,28 @@ export default function CustomizationPanel({
   const spoilerName = SPOILER_STYLES.find(s => s.id === cfg.spoilerStyle)?.name || cfg.spoilerStyle;
 
   return (
-    <div className="flex-1 flex flex-row overflow-hidden min-h-0">
-      {/* MOBILE-FIRST & DESKTOP: Interactive 3D Car Viewer ALWAYS prominently visible */}
-      <div className="relative flex-1 min-w-0 h-full bg-[#080c18] order-1 lg:order-2">
+    <div className="flex-1 flex flex-col sm:flex-row landscape:flex-row lg:flex-row overflow-hidden min-h-0 min-w-0">
+      {/* 3D Car Viewer: Top half in portrait, flex-1 full height in landscape/horizontal & desktop */}
+      <div className="relative w-full h-[42dvh] min-h-[200px] sm:h-full sm:flex-1 landscape:h-full landscape:flex-1 lg:h-full lg:flex-1 min-w-0 bg-[#080c18] order-1 lg:order-2">
         <CarViewer carModelId={carModelId} carConfig={cfg} accentColor={theme.primary} autoRotate={autoRotate} />
 
         <button
           type="button"
           onClick={() => setAutoRotate(v => !v)}
-          className="absolute top-2 right-2 px-2 py-1 rounded-lg bg-black/75 border border-white/15 text-[10px] font-bold text-gray-200 flex items-center gap-1 hover:bg-black/90 z-10"
+          className="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-lg bg-black/75 border border-white/15 text-[10px] font-bold text-gray-200 flex items-center gap-1 hover:bg-black/90 z-10"
         >
           <RotateCw className={`w-3 h-3 ${autoRotate ? 'animate-spin' : ''}`} style={{ color: theme.primary, animationDuration: '6s' }} />
           <span className="hidden sm:inline">{autoRotate ? 'Spin On' : 'Spin Off'}</span>
         </button>
 
-        <div className="absolute bottom-2 left-2 px-2 py-0.5 rounded bg-black/70 border border-white/10 text-[9px] text-gray-300 pointer-events-none z-10">
+        <div className="absolute bottom-2.5 left-2.5 px-2 py-0.5 rounded bg-black/70 border border-white/10 text-[9px] text-gray-300 pointer-events-none z-10">
           Drag • Pinch Zoom
         </div>
       </div>
 
-      {/* CUSTOMIZATION CONTROLS: Compact scrollable side panel on mobile landscape, left column on desktop */}
+      {/* CUSTOMIZATION CONTROLS: Bottom half in portrait, side panel in landscape/horizontal & desktop */}
       <div
-        className="w-[225px] sm:w-[255px] lg:w-76 p-2.5 sm:p-3 border-l-2 lg:border-l-0 lg:border-r-2 overflow-y-auto flex flex-col justify-between gap-3 shrink-0 order-2 lg:order-1"
+        className="w-full flex-1 sm:flex-none sm:w-[260px] landscape:flex-none landscape:w-[260px] sm:landscape:w-[290px] lg:flex-none lg:w-80 p-3 border-t-2 sm:border-t-0 sm:border-l-2 landscape:border-t-0 landscape:border-l-2 lg:border-t-0 lg:border-l-0 lg:border-r-2 overflow-y-auto flex flex-col justify-between gap-3 shrink-0 min-h-0 min-w-0 order-2 lg:order-1"
         style={{ borderColor: theme.border }}
       >
         <div className="space-y-2.5">

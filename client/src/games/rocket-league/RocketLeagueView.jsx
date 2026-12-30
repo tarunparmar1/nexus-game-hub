@@ -82,7 +82,17 @@ export default function RocketLeagueView() {
   const [quality, setQuality] = useState(detectRecommendedQuality);
   const [showPerf, setShowPerf] = useState(false);
   const [netHz, setNetHz] = useState(0);
+  const [tabVisible, setTabVisible] = useState(() => (typeof document !== 'undefined' ? !document.hidden : true));
   const statsRef = useRef({ fps: 0, frameMs: 0, calls: 0, triangles: 0, memMb: null });
+  const stateRef = useRef(gameState);
+  stateRef.current = gameState;
+
+  // Pause 3D WebGL rendering when browser tab is hidden
+  useEffect(() => {
+    const onVis = () => setTabVisible(!document.hidden);
+    document.addEventListener('visibilitychange', onVis);
+    return () => document.removeEventListener('visibilitychange', onVis);
+  }, []);
   const netCountRef = useRef(0);
   const lastInputJsonRef = useRef('');
   const lastInputSentAtRef = useRef(0);
@@ -209,6 +219,7 @@ export default function RocketLeagueView() {
       {/* 3D Canvas */}
       <CanvasErrorBoundary>
         <Canvas
+          frameloop={tabVisible ? 'always' : 'never'}
           shadows={quality !== 'low'}
           dpr={quality === 'low' ? 1 : (quality === 'high' ? [1, 1.5] : [1, 1.25])}
           gl={{ antialias: quality === 'high', powerPreference: 'high-performance' }}
@@ -217,6 +228,7 @@ export default function RocketLeagueView() {
           <Suspense fallback={null}>
             <RocketLeagueScene
               gameState={gameState}
+              stateRef={stateRef}
               myId={user?.id}
               colors={colors}
               ballCam={ballCam}

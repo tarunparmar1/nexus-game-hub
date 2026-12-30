@@ -48,7 +48,7 @@ export function SocketProvider({ children }) {
 
     socket.on('connect', () => {
       setConnected(true);
-      console.log('Socket connected:', socket.id);
+      console.log('Socket connected:');
     });
     socket.on('connect_error', (error) => {
       console.error('Socket connection failed:', error.message);
@@ -192,6 +192,11 @@ export function SocketProvider({ children }) {
 
     // 3D Robot Arena FPS snapshot
     socket.on('ra_snapshot', (state) => {
+      setGameState(state);
+    });
+
+    // 2D Air Hockey Arena snapshot
+    socket.on('ah_snapshot', (state) => {
       setGameState(state);
     });
 

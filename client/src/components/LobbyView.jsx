@@ -7,7 +7,7 @@ import { sound } from '../utils/audio';
 import {
   Gamepad2, Users, Bot, Globe, Plus, Sparkles,
   ArrowRight, Radio, Crosshair, HelpCircle, Loader2, X, Car,
-  Grid3X3, Gem, Zap, Lock, Play, MapPin
+  Grid3X3, Gem, Zap, Lock, Play, MapPin, Disc3
 } from 'lucide-react';
 
 const GarageModal = lazy(() => import('./GarageModal'));
@@ -15,6 +15,7 @@ const GarageModal = lazy(() => import('./GarageModal'));
 const GAME_ICON_MAP = {
   rocket_league: Car,
   robot_arena: Crosshair,
+  air_hockey: Disc3,
   connect4: Grid3X3,
   battleship: Gem,
   snake: Zap
@@ -50,6 +51,20 @@ export const GAMES = [
     description: 'Fast-paced 3D first-person hoverboard combat! Battle across Abandoned City, Desert Military Base, and Futuristic Arena.',
     bgGradient: 'from-purple-600/25 via-indigo-600/15 to-transparent',
     accentColor: '#a855f7'
+  },
+  {
+    id: 'air_hockey',
+    title: 'Air Hockey Arena',
+    subtitle: '4-Player Neon Table',
+    genre: '2D Arcade Multiplayer',
+    previewImage: null,
+    players: '2–4 Players • FFA Arena',
+    maxPlayers: 4,
+    isTeam: false,
+    hasDuration: true,
+    description: 'Fast-paced top-down neon air hockey for up to 4 players. Defend your goal, bank shots off rounded walls, and dominate the arena.',
+    bgGradient: 'from-cyan-500/25 via-purple-600/20 to-amber-500/15',
+    accentColor: '#00f0ff'
   },
   {
     id: 'connect4',
@@ -563,303 +578,348 @@ export default function LobbyView({ onOverlayChange = null }) {
         </div>
       )}
 
-      {/* Create Room Modal */}
+      {/* Create Room Modal — Vertical in Portrait, Horizontal 2-Column Card in Landscape */}
       {createModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/85 backdrop-blur-md">
           <div
-            className="w-full max-w-md p-6 rounded-3xl border shadow-2xl space-y-5"
+            className="modal-landscape-fit w-full max-w-md landscape:max-w-4xl md:max-w-3xl max-h-[calc(100dvh-16px)] rounded-2xl sm:rounded-3xl border shadow-2xl flex flex-col overflow-hidden"
             style={{ backgroundColor: theme.bgCard, borderColor: theme.border, color: theme.text }}
           >
-            <div className="flex items-center justify-between border-b pb-3" style={{ borderColor: theme.border }}>
-              <h3 className="text-lg font-black font-['Chakra_Petch']">Create Game Arena / Group</h3>
+            {/* Header */}
+            <div className="px-4 py-2.5 sm:px-5 sm:py-3.5 border-b flex items-center justify-between gap-3 shrink-0" style={{ borderColor: theme.border }}>
+              <div className="min-w-0">
+                <h3 className="text-sm sm:text-lg font-black font-['Chakra_Petch'] truncate">Create Game Arena / Group</h3>
+                <p className="text-[11px] text-gray-400 hidden sm:block truncate">Configure mode, arena, and player slots</p>
+              </div>
               <button
                 onClick={() => setCreateModalOpen(false)}
-                className="p-1 rounded-lg text-gray-400 hover:text-white"
+                aria-label="Close create room modal"
+                className="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-white/10 shrink-0"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <form onSubmit={handleConfirmCreate} className="space-y-3.5 max-h-[75vh] overflow-y-auto pr-1">
-              <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-gray-300 mb-1">
-                  Select Game
-                </label>
-                <select
-                  value={selectedGameForCreate}
-                  onChange={(e) => {
-                    const id = e.target.value;
-                    setSelectedGameForCreate(id);
-                    const g = GAMES.find(x => x.id === id);
-                    setMaxPlayers(g?.maxPlayers > 2 ? 4 : 2);
-                    setGameMode(g?.isTeam ? 'team' : 'individual');
-                    setArenaId(id === 'rocket_league' ? 'cyber_stadium' : 'cyber_facility');
-                  }}
-                  className="w-full px-3.5 py-2.5 rounded-xl border bg-black/30 text-sm text-white focus:outline-none"
-                  style={{ borderColor: theme.border }}
-                >
-                  {GAMES.map(g => (
-                    <option key={g.id} value={g.id}>{g.icon} {g.title}{g.is3D ? ' (3D • 2–8P)' : ''}</option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-gray-300 mb-1">
-                  Room Name
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={customRoomName}
-                  onChange={(e) => setCustomRoomName(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border bg-black/30 text-sm text-white focus:outline-none"
-                  style={{ borderColor: theme.border }}
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-300 mb-1">
-                    Game Mode
-                  </label>
-                  <select
-                    value={gameMode}
-                    onChange={(e) => setGameMode(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border bg-black/30 text-sm text-white focus:outline-none"
-                    style={{ borderColor: theme.border }}
-                  >
-                    {activeCreateGame.isTeam ? (
-                      <option value="team">Team vs Team</option>
-                    ) : (
-                      <option value="individual">Individual</option>
-                    )}
-                    <option value="ai_practice">AI Practice</option>
-                  </select>
-                </div>
-
-                {activeCreateGame.maxPlayers > 2 && (
+            <form onSubmit={handleConfirmCreate} className="flex-1 min-h-0 flex flex-col overflow-hidden">
+              <div className="flex-1 min-h-0 overflow-y-auto p-3 sm:p-5 grid grid-cols-1 landscape:grid-cols-2 md:grid-cols-2 gap-3 sm:gap-4">
+                {/* Left Column: Game, Room Name, Mode, Players, Difficulty */}
+                <div className="space-y-2.5 min-w-0">
                   <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-gray-300 mb-1">
-                      Max Players
+                    <label className="block text-[11px] font-bold uppercase tracking-wider text-gray-300 mb-1">
+                      Select Game
                     </label>
                     <select
-                      value={maxPlayers}
-                      onChange={(e) => setMaxPlayers(Number(e.target.value))}
-                      className="w-full px-3 py-2 rounded-xl border bg-black/30 text-sm text-white focus:outline-none"
+                      value={selectedGameForCreate}
+                      onChange={(e) => {
+                        const id = e.target.value;
+                        setSelectedGameForCreate(id);
+                        const g = GAMES.find(x => x.id === id);
+                        setMaxPlayers(g?.maxPlayers > 2 ? 4 : 2);
+                        setGameMode(g?.isTeam ? 'team' : 'individual');
+                        setArenaId(id === 'rocket_league' ? 'cyber_stadium' : 'cyber_facility');
+                      }}
+                      className="w-full px-3 py-2 rounded-xl border bg-black/35 text-xs sm:text-sm text-white focus:outline-none"
                       style={{ borderColor: theme.border }}
                     >
-                      {[2, 3, 4, 5, 6, 7, 8].map(n => (
-                        <option key={n} value={n}>{n} Players{activeCreateGame.isTeam && n % 2 === 0 ? ` (${n / 2}v${n / 2})` : ''}</option>
+                      {GAMES.map(g => (
+                        <option key={g.id} value={g.id}>{g.title}{g.is3D ? ' (3D • 2–8P)' : ''}</option>
                       ))}
                     </select>
                   </div>
-                )}
 
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-300 mb-1">
-                    Bot Difficulty
-                  </label>
-                  <select
-                    value={botDifficulty}
-                    onChange={(e) => setBotDifficulty(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border bg-black/30 text-sm text-white focus:outline-none"
-                    style={{ borderColor: theme.border }}
-                  >
-                    <option value="easy">Easy</option>
-                    <option value="medium">Medium</option>
-                    <option value="hard">Hard</option>
-                    <option value="master">Master</option>
-                  </select>
-                </div>
-
-                {activeCreateGame.is3D && (
-                  <div className="col-span-2">
-                    <label className="block text-xs font-bold uppercase tracking-wider text-gray-300 mb-1">
-                      Arena Theme
-                    </label>
-                    <select
-                      value={arenaId}
-                      onChange={(e) => setArenaId(e.target.value)}
-                      className="w-full px-3 py-2 rounded-xl border bg-black/30 text-sm text-white focus:outline-none"
-                      style={{ borderColor: theme.border }}
-                    >
-                      {(activeCreateGame.id === 'rocket_league' ? ROCKET_LEAGUE_ARENAS : ROBOT_ARENA_MAPS).map(a => (
-                        <option key={a.id} value={a.id}>{a.icon} {a.name}</option>
-                      ))}
-                    </select>
-                  </div>
-                )}
-
-                {allowSpectators && (
                   <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-gray-300 mb-1">
-                      Max Spectators
+                    <label className="block text-[11px] font-bold uppercase tracking-wider text-gray-300 mb-1">
+                      Room Name
                     </label>
-                    <select
-                      value={maxSpectators}
-                      onChange={(e) => setMaxSpectators(Number(e.target.value))}
-                      className="w-full px-3 py-2 rounded-xl border bg-black/30 text-sm text-white focus:outline-none"
+                    <input
+                      type="text"
+                      required
+                      value={customRoomName}
+                      onChange={(e) => setCustomRoomName(e.target.value)}
+                      className="w-full px-3 py-2 rounded-xl border bg-black/35 text-xs sm:text-sm text-white focus:outline-none"
                       style={{ borderColor: theme.border }}
-                    >
-                      {[1, 2, 4, 6, 8, 12].map(n => <option key={n} value={n}>{n} Spectators</option>)}
-                    </select>
+                    />
                   </div>
-                )}
-              </div>
 
-              {activeCreateGame.hasDuration && (
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-gray-300 mb-1">
-                      Match Duration
-                    </label>
-                    <select
-                      value={durationPreset}
-                      onChange={(e) => setDurationPreset(e.target.value === 'custom' ? 'custom' : Number(e.target.value))}
-                      className="w-full px-3 py-2 rounded-xl border bg-black/30 text-sm text-white focus:outline-none"
-                      style={{ borderColor: theme.border }}
-                    >
-                      <option value={120}>2 Minutes</option>
-                      <option value={180}>3 Minutes</option>
-                      <option value={300}>5 Minutes</option>
-                      <option value={420}>7 Minutes</option>
-                      <option value={600}>10 Minutes</option>
-                      <option value="custom">Custom Duration</option>
-                    </select>
-                  </div>
-                  {durationPreset === 'custom' ? (
+                  <div className="grid grid-cols-2 gap-2.5">
                     <div>
-                      <label className="block text-xs font-bold uppercase tracking-wider text-gray-300 mb-1">
-                        Custom (min)
-                      </label>
-                      <input
-                        type="number"
-                        min={1}
-                        max={30}
-                        value={customDurationMin}
-                        onChange={(e) => setCustomDurationMin(Number(e.target.value))}
-                        className="w-full px-3 py-2 rounded-xl border bg-black/30 text-sm text-white focus:outline-none"
-                        style={{ borderColor: theme.border }}
-                      />
-                    </div>
-                  ) : (
-                    <div>
-                      <label className="block text-xs font-bold uppercase tracking-wider text-gray-300 mb-1">
-                        Start Countdown
+                      <label className="block text-[11px] font-bold uppercase tracking-wider text-gray-300 mb-1">
+                        Game Mode
                       </label>
                       <select
-                        value={countdownSec}
-                        onChange={(e) => setCountdownSec(Number(e.target.value))}
-                        className="w-full px-3 py-2 rounded-xl border bg-black/30 text-sm text-white focus:outline-none"
+                        value={gameMode}
+                        onChange={(e) => setGameMode(e.target.value)}
+                        className="w-full px-2.5 py-2 rounded-xl border bg-black/35 text-xs sm:text-sm text-white focus:outline-none"
                         style={{ borderColor: theme.border }}
                       >
-                        <option value={0}>Instant</option>
-                        <option value={3}>3 Seconds</option>
-                        <option value={5}>5 Seconds</option>
+                        {activeCreateGame.isTeam ? (
+                          <option value="team">Team vs Team</option>
+                        ) : (
+                          <option value="individual">Individual</option>
+                        )}
+                        <option value="ai_practice">AI Practice</option>
                       </select>
+                    </div>
+
+                    {activeCreateGame.maxPlayers > 2 ? (
+                      <div>
+                        <label className="block text-[11px] font-bold uppercase tracking-wider text-gray-300 mb-1">
+                          Max Players
+                        </label>
+                        <select
+                          value={maxPlayers}
+                          onChange={(e) => setMaxPlayers(Number(e.target.value))}
+                          className="w-full px-2.5 py-2 rounded-xl border bg-black/35 text-xs sm:text-sm text-white focus:outline-none"
+                          style={{ borderColor: theme.border }}
+                        >
+                          {[2, 3, 4, 5, 6, 7, 8].map(n => (
+                            <option key={n} value={n}>{n}P{activeCreateGame.isTeam && n % 2 === 0 ? ` (${n / 2}v${n / 2})` : ''}</option>
+                          ))}
+                        </select>
+                      </div>
+                    ) : (
+                      <div>
+                        <label className="block text-[11px] font-bold uppercase tracking-wider text-gray-300 mb-1">
+                          Bot Difficulty
+                        </label>
+                        <select
+                          value={botDifficulty}
+                          onChange={(e) => setBotDifficulty(e.target.value)}
+                          className="w-full px-2.5 py-2 rounded-xl border bg-black/35 text-xs sm:text-sm text-white focus:outline-none"
+                          style={{ borderColor: theme.border }}
+                        >
+                          <option value="easy">Easy</option>
+                          <option value="medium">Medium</option>
+                          <option value="hard">Hard</option>
+                          <option value="master">Master</option>
+                        </select>
+                      </div>
+                    )}
+                  </div>
+
+                  {activeCreateGame.maxPlayers > 2 && (
+                    <div className="grid grid-cols-2 gap-2.5">
+                      <div>
+                        <label className="block text-[11px] font-bold uppercase tracking-wider text-gray-300 mb-1">
+                          Bot Difficulty
+                        </label>
+                        <select
+                          value={botDifficulty}
+                          onChange={(e) => setBotDifficulty(e.target.value)}
+                          className="w-full px-2.5 py-2 rounded-xl border bg-black/35 text-xs sm:text-sm text-white focus:outline-none"
+                          style={{ borderColor: theme.border }}
+                        >
+                          <option value="easy">Easy</option>
+                          <option value="medium">Medium</option>
+                          <option value="hard">Hard</option>
+                          <option value="master">Master</option>
+                        </select>
+                      </div>
+
+                      {allowSpectators && (
+                        <div>
+                          <label className="block text-[11px] font-bold uppercase tracking-wider text-gray-300 mb-1">
+                            Spectators
+                          </label>
+                          <select
+                            value={maxSpectators}
+                            onChange={(e) => setMaxSpectators(Number(e.target.value))}
+                            className="w-full px-2.5 py-2 rounded-xl border bg-black/35 text-xs sm:text-sm text-white focus:outline-none"
+                            style={{ borderColor: theme.border }}
+                          >
+                            {[1, 2, 4, 6, 8, 12].map(n => <option key={n} value={n}>{n} Max</option>)}
+                          </select>
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>
-              )}
 
-              {activeCreateGame.hasRounds && (
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-300 mb-1">
-                    Number of Rounds
-                  </label>
-                  <select
-                    value={rounds}
-                    onChange={(e) => setRounds(Number(e.target.value))}
-                    className="w-full px-3 py-2 rounded-xl border bg-black/30 text-sm text-white focus:outline-none"
-                    style={{ borderColor: theme.border }}
-                  >
-                    {[1, 3, 5, 7].map(r => <option key={r} value={r}>First to {r}</option>)}
-                  </select>
-                </div>
-              )}
+                {/* Right Column: Arena, Duration, Rules, Privacy */}
+                <div className="space-y-2.5 min-w-0">
+                  {activeCreateGame.is3D && (
+                    <div>
+                      <label className="block text-[11px] font-bold uppercase tracking-wider text-gray-300 mb-1">
+                        Arena Theme
+                      </label>
+                      <select
+                        value={arenaId}
+                        onChange={(e) => setArenaId(e.target.value)}
+                        className="w-full px-3 py-2 rounded-xl border bg-black/35 text-xs sm:text-sm text-white focus:outline-none"
+                        style={{ borderColor: theme.border }}
+                      >
+                        {(activeCreateGame.id === 'rocket_league' ? ROCKET_LEAGUE_ARENAS : ROBOT_ARENA_MAPS).map(a => (
+                          <option key={a.id} value={a.id}>{a.name}</option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
 
-              {activeCreateGame.id === 'robot_arena' && (
-                <div className="grid grid-cols-3 gap-2">
-                  <div>
-                    <label className="block text-[10px] font-bold uppercase tracking-wider text-gray-300 mb-1">Kill Limit</label>
-                    <select
-                      value={killLimit}
-                      onChange={(e) => setKillLimit(Number(e.target.value))}
-                      className="w-full px-2.5 py-2 rounded-xl border bg-black/30 text-xs text-white focus:outline-none"
-                      style={{ borderColor: theme.border }}
-                    >
-                      <option value={10}>10 Kills</option>
-                      <option value={15}>15 Kills</option>
-                      <option value={25}>25 Kills</option>
-                      <option value={40}>40 Kills</option>
-                      <option value={0}>Unlimited</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label className="block text-[10px] font-bold uppercase tracking-wider text-gray-300 mb-1">Respawn</label>
-                    <select
-                      value={respawnDelay}
-                      onChange={(e) => setRespawnDelay(Number(e.target.value))}
-                      className="w-full px-2.5 py-2 rounded-xl border bg-black/30 text-xs text-white focus:outline-none"
-                      style={{ borderColor: theme.border }}
-                    >
-                      <option value={2}>2s</option>
-                      <option value={3}>3s</option>
-                      <option value={5}>5s</option>
-                    </select>
-                  </div>
-                  <div className="flex items-end pb-2">
+                  {activeCreateGame.hasDuration && (
+                    <div className="grid grid-cols-2 gap-2.5">
+                      <div>
+                        <label className="block text-[11px] font-bold uppercase tracking-wider text-gray-300 mb-1">
+                          Duration
+                        </label>
+                        <select
+                          value={durationPreset}
+                          onChange={(e) => setDurationPreset(e.target.value === 'custom' ? 'custom' : Number(e.target.value))}
+                          className="w-full px-2.5 py-2 rounded-xl border bg-black/35 text-xs sm:text-sm text-white focus:outline-none"
+                          style={{ borderColor: theme.border }}
+                        >
+                          <option value={120}>2 Min</option>
+                          <option value={180}>3 Min</option>
+                          <option value={300}>5 Min</option>
+                          <option value={420}>7 Min</option>
+                          <option value={600}>10 Min</option>
+                          <option value="custom">Custom</option>
+                        </select>
+                      </div>
+                      {durationPreset === 'custom' ? (
+                        <div>
+                          <label className="block text-[11px] font-bold uppercase tracking-wider text-gray-300 mb-1">
+                            Minutes
+                          </label>
+                          <input
+                            type="number"
+                            min={1}
+                            max={30}
+                            value={customDurationMin}
+                            onChange={(e) => setCustomDurationMin(Number(e.target.value))}
+                            className="w-full px-2.5 py-2 rounded-xl border bg-black/35 text-xs sm:text-sm text-white focus:outline-none"
+                            style={{ borderColor: theme.border }}
+                          />
+                        </div>
+                      ) : (
+                        <div>
+                          <label className="block text-[11px] font-bold uppercase tracking-wider text-gray-300 mb-1">
+                            Countdown
+                          </label>
+                          <select
+                            value={countdownSec}
+                            onChange={(e) => setCountdownSec(Number(e.target.value))}
+                            className="w-full px-2.5 py-2 rounded-xl border bg-black/35 text-xs sm:text-sm text-white focus:outline-none"
+                            style={{ borderColor: theme.border }}
+                          >
+                            <option value={0}>Instant</option>
+                            <option value={3}>3s</option>
+                            <option value={5}>5s</option>
+                          </select>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {activeCreateGame.hasRounds && (
+                    <div>
+                      <label className="block text-[11px] font-bold uppercase tracking-wider text-gray-300 mb-1">
+                        Number of Rounds
+                      </label>
+                      <select
+                        value={rounds}
+                        onChange={(e) => setRounds(Number(e.target.value))}
+                        className="w-full px-3 py-2 rounded-xl border bg-black/35 text-xs sm:text-sm text-white focus:outline-none"
+                        style={{ borderColor: theme.border }}
+                      >
+                        {[1, 3, 5, 7].map(r => <option key={r} value={r}>First to {r}</option>)}
+                      </select>
+                    </div>
+                  )}
+
+                  {activeCreateGame.id === 'robot_arena' && (
+                    <div className="grid grid-cols-3 gap-2">
+                      <div>
+                        <label className="block text-[10px] font-bold uppercase tracking-wider text-gray-300 mb-1">Kills</label>
+                        <select
+                          value={killLimit}
+                          onChange={(e) => setKillLimit(Number(e.target.value))}
+                          className="w-full px-2 py-1.5 rounded-xl border bg-black/35 text-xs text-white focus:outline-none"
+                          style={{ borderColor: theme.border }}
+                        >
+                          <option value={10}>10</option>
+                          <option value={15}>15</option>
+                          <option value={25}>25</option>
+                          <option value={40}>40</option>
+                          <option value={0}>∞</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className="block text-[10px] font-bold uppercase tracking-wider text-gray-300 mb-1">Respawn</label>
+                        <select
+                          value={respawnDelay}
+                          onChange={(e) => setRespawnDelay(Number(e.target.value))}
+                          className="w-full px-2 py-1.5 rounded-xl border bg-black/35 text-xs text-white focus:outline-none"
+                          style={{ borderColor: theme.border }}
+                        >
+                          <option value={2}>2s</option>
+                          <option value={3}>3s</option>
+                          <option value={5}>5s</option>
+                        </select>
+                      </div>
+                      <div className="flex items-end pb-1.5">
+                        <label className="flex items-center gap-1.5 text-xs text-gray-300 font-semibold cursor-pointer">
+                          <input type="checkbox" checked={abilitiesEnabled} onChange={(e) => setAbilitiesEnabled(e.target.checked)} className="w-4 h-4 rounded" />
+                          <span>Skills</span>
+                        </label>
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="grid grid-cols-3 gap-2 pt-1">
                     <label className="flex items-center gap-1.5 text-xs text-gray-300 font-semibold cursor-pointer">
-                      <input type="checkbox" checked={abilitiesEnabled} onChange={(e) => setAbilitiesEnabled(e.target.checked)} className="w-4 h-4 rounded" />
-                      <span>Abilities</span>
+                      <input type="checkbox" checked={isPublic} onChange={(e) => setIsPublic(e.target.checked)} className="w-4 h-4 rounded shrink-0" />
+                      <span className="truncate">Public</span>
+                    </label>
+                    <label className="flex items-center gap-1.5 text-xs text-gray-300 font-semibold cursor-pointer">
+                      <input type="checkbox" checked={allowSpectators} onChange={(e) => setAllowSpectators(e.target.checked)} className="w-4 h-4 rounded shrink-0" />
+                      <span className="truncate">Specs</span>
+                    </label>
+                    <label className="flex items-center gap-1.5 text-xs text-gray-300 font-semibold cursor-pointer">
+                      <input type="checkbox" checked={allowBots} onChange={(e) => setAllowBots(e.target.checked)} className="w-4 h-4 rounded shrink-0" />
+                      <span className="truncate">Bots</span>
                     </label>
                   </div>
-                </div>
-              )}
 
-              <div className="grid grid-cols-2 gap-2 pt-1">
-                <label className="flex items-center gap-2 text-xs text-gray-300 font-semibold cursor-pointer">
-                  <input type="checkbox" checked={isPublic} onChange={(e) => setIsPublic(e.target.checked)} className="w-4 h-4 rounded" />
-                  <span>Public Room</span>
-                </label>
-                <label className="flex items-center gap-2 text-xs text-gray-300 font-semibold cursor-pointer">
-                  <input type="checkbox" checked={allowSpectators} onChange={(e) => setAllowSpectators(e.target.checked)} className="w-4 h-4 rounded" />
-                  <span>Allow Spectators</span>
-                </label>
-                <label className="flex items-center gap-2 text-xs text-gray-300 font-semibold cursor-pointer">
-                  <input type="checkbox" checked={allowBots} onChange={(e) => setAllowBots(e.target.checked)} className="w-4 h-4 rounded" />
-                  <span>Allow AI Bots</span>
-                </label>
+                  {!isPublic && (
+                    <div>
+                      <label className="block text-[11px] font-bold uppercase tracking-wider text-gray-300 mb-1">
+                        Password (Optional)
+                      </label>
+                      <input
+                        type="password"
+                        placeholder="Leave empty for no password"
+                        value={roomPassword}
+                        onChange={(e) => setRoomPassword(e.target.value)}
+                        className="w-full px-3 py-2 rounded-xl border bg-black/35 text-xs sm:text-sm text-white focus:outline-none"
+                        style={{ borderColor: theme.border }}
+                      />
+                    </div>
+                  )}
+                </div>
               </div>
 
-              {!isPublic && (
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-gray-300 mb-1">
-                    Password (Optional)
-                  </label>
-                  <input
-                    type="password"
-                    placeholder="Leave empty for no password"
-                    value={roomPassword}
-                    onChange={(e) => setRoomPassword(e.target.value)}
-                    className="w-full px-3.5 py-2 rounded-xl border bg-black/30 text-sm text-white focus:outline-none"
-                    style={{ borderColor: theme.border }}
-                  />
-                </div>
-              )}
-
-              <button
-                type="submit"
-                disabled={creating}
-                className="w-full py-3 rounded-xl font-bold text-black text-xs uppercase tracking-wider shadow-lg transition hover:scale-[1.01] active:scale-[0.99] disabled:opacity-50"
-                style={{
-                  background: `linear-gradient(135deg, ${theme.primary}, ${theme.secondary})`,
-                  boxShadow: `0 0 15px ${theme.primaryGlow}`
-                }}
-              >
-                {creating ? 'Creating Arena...' : 'Create Arena & Open Lobby'}
-              </button>
+              {/* Pinned Create Room Footer */}
+              <div className="px-4 py-2.5 sm:px-5 sm:py-3 border-t flex items-center justify-end gap-2.5 shrink-0 bg-black/25" style={{ borderColor: theme.border }}>
+                <button
+                  type="button"
+                  onClick={() => setCreateModalOpen(false)}
+                  className="px-4 py-2 rounded-xl border text-xs font-bold text-gray-300 hover:bg-white/10"
+                  style={{ borderColor: theme.border }}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={creating}
+                  className="pixel-btn flex-1 sm:flex-none px-6 py-2.5 rounded-xl font-bold text-black text-xs uppercase tracking-wider shadow-lg transition hover:scale-[1.01] active:scale-[0.99] disabled:opacity-50"
+                  style={{
+                    background: `linear-gradient(135deg, ${theme.primary}, ${theme.secondary})`,
+                    boxShadow: `0 0 15px ${theme.primaryGlow}`
+                  }}
+                >
+                  {creating ? 'Creating Arena...' : 'Create Room & Open Lobby'}
+                </button>
+              </div>
             </form>
           </div>
         </div>

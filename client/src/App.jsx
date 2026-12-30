@@ -16,6 +16,7 @@ import OrientationHint, { requestLandscapeFullscreen } from './components/mobile
 import Connect4View from './games/Connect4View';
 import BattleshipView from './games/BattleshipView';
 import SnakeView from './games/SnakeView';
+import AirHockeyView from './games/AirHockeyView';
 
 // Lazy-load 3D Games so 2D games never download Three.js
 const RocketLeagueView = lazy(() => import('./games/rocket-league/RocketLeagueView'));
@@ -67,6 +68,8 @@ function MainContent() {
         return <BattleshipView />;
       case 'snake':
         return <SnakeView />;
+      case 'air_hockey':
+        return <AirHockeyView />;
       case 'rocket_league':
         return (
           <Suspense fallback={<Game3DLoader title="NEXUS Rocket League" />}>

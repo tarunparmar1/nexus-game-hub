@@ -63,7 +63,7 @@ export default function WheelSelector({ config, onChange, theme }) {
       {/* Spoiler Attachment */}
       <div>
         <div className="text-[11px] font-bold uppercase tracking-wider text-gray-400 mb-1.5">Spoiler Wing</div>
-        <div className="grid grid-cols-3 gap-1.5">
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
           {SPOILER_STYLES.map((sp) => {
             const active = config.spoilerStyle === sp.id;
             return (
@@ -71,7 +71,7 @@ export default function WheelSelector({ config, onChange, theme }) {
                 key={sp.id}
                 type="button"
                 onClick={() => onChange({ spoilerStyle: sp.id })}
-                className="px-2 py-1.5 rounded-xl border text-[11px] font-bold transition hover:bg-white/5"
+                className="min-w-0 w-full px-2 py-1.5 rounded-xl border text-[11px] font-bold transition hover:bg-white/5 truncate"
                 style={{
                   borderColor: active ? theme.primary : theme.border,
                   backgroundColor: active ? `${theme.primary}20` : 'rgba(0,0,0,0.28)',
