@@ -333,7 +333,10 @@ useEffect(() => {
   };
 }, []);
 const handleTouchLookStart = (e) => {
+  // Use the right-side screen area exclusively for smooth camera & aiming
   for (const t of e.changedTouches) {
+    if (t.clientX < window.innerWidth * 0.42) continue;
+    if (t.target?.closest?.('button')) continue;
     if (touchLookId.current === null) {
       touchLookId.current = t.identifier;
       touchLastPos.current = { x: t.clientX, y: t.clientY };

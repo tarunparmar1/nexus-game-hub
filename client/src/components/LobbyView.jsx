@@ -654,6 +654,11 @@ export default function LobbyView({ onOverlayChange = null }) {
                       >
                         {activeCreateGame.isTeam ? (
                           <option value="team">Team vs Team</option>
+                        ) : activeCreateGame.id === 'air_hockey' ? (
+                          <>
+                            <option value="individual">Individual (FFA)</option>
+                            <option value="team">Team vs Team (2v2)</option>
+                          </>
                         ) : (
                           <option value="individual">Individual</option>
                         )}

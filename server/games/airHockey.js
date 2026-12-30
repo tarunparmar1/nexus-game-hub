@@ -33,6 +33,7 @@ export class AirHockeyGame {
   constructor(roomCode, players = [], options = {}) {
     this.roomCode = roomCode;
     this.gameType = 'air_hockey';
+    this.gameMode = options.gameMode === 'team' ? 'team' : 'individual';
     this.size = AH_CONFIG.size;
     this.duration = Math.max(60, Math.min(600, Number(options.duration) || 180));
     this.timeRemaining = this.duration;
@@ -40,7 +41,9 @@ export class AirHockeyGame {
     this.startedAt = Date.now();
     this.finished = false;
     this.winnerId = null;
+    this.winningTeam = null;
     this.isDraw = false;
+    this.teamScore = { blue: 0, orange: 0 };
     this.phase = 'countdown'; // 'countdown' | 'playing' | 'goal' | 'ended'
     this.phaseTimer = 2.5;
     this.lastScorerId = null;
@@ -54,13 +57,20 @@ export class AirHockeyGame {
     const list = players.slice(0, 4);
     list.forEach((p, idx) => {
       const slot = PLAYER_SLOTS[idx];
+      const team = this.gameMode === 'team'
+        ? (p.team || (idx % 2 === 0 ? 'blue' : 'orange'))
+        : null;
+      const color = this.gameMode === 'team'
+        ? (team === 'blue' ? '#00f0ff' : '#ff6a00')
+        : slot.color;
       this.playerOrder.push(p.id);
       this.paddles[p.id] = {
         id: p.id,
         username: p.username || `Player ${idx + 1}`,
         avatar: p.avatar || 'cyber-ninja',
         side: slot.side,
-        color: slot.color,
+        team,
+        color,
         isBot: Boolean(p.isBot),
         x: slot.startX,
         y: slot.startY,
@@ -308,15 +318,24 @@ export class AirHockeyGame {
 
   handleGoal(concededSide) {
     const defenderId = this.playerOrder.find(id => this.paddles[id].side === concededSide);
+    const defender = defenderId ? this.paddles[defenderId] : null;
     let scorerId = this.lastHitBy && this.lastHitBy !== defenderId ? this.lastHitBy : null;
+    if (this.gameMode === 'team' && scorerId && defender && this.paddles[scorerId]?.team === defender.team) {
+      scorerId = null;
+    }
     if (!scorerId) {
-      // Fallback: if own-goal or unassisted, award to nobody or opponent in 2P
-      if (this.playerOrder.length === 2) {
+      if (this.gameMode === 'team' && defender) {
+        const oppTeam = defender.team === 'blue' ? 'orange' : 'blue';
+        this.teamScore[oppTeam] += 1;
+      } else if (this.playerOrder.length === 2) {
         scorerId = this.playerOrder.find(id => id !== defenderId);
       }
     }
     if (scorerId && this.paddles[scorerId]) {
       this.paddles[scorerId].score += 1;
+      if (this.gameMode === 'team' && this.paddles[scorerId].team) {
+        this.teamScore[this.paddles[scorerId].team] += 1;
+      }
     }
 
     this.lastScorerId = scorerId;
@@ -329,7 +348,11 @@ export class AirHockeyGame {
       scorerName: scorerId ? this.paddles[scorerId]?.username : 'GOAL'
     });
 
-    if (scorerId && this.paddles[scorerId].score >= this.scoreLimit) {
+    if (this.gameMode === 'team') {
+      if (this.teamScore.blue >= this.scoreLimit || this.teamScore.orange >= this.scoreLimit) {
+        this.finishMatch();
+      }
+    } else if (scorerId && this.paddles[scorerId].score >= this.scoreLimit) {
       this.finishMatch();
     }
   }
@@ -337,6 +360,16 @@ export class AirHockeyGame {
   finishMatch() {
     this.finished = true;
     this.phase = 'ended';
+    if (this.gameMode === 'team') {
+      if (this.teamScore.blue === this.teamScore.orange) {
+        this.isDraw = true;
+        this.winningTeam = null;
+      } else {
+        this.isDraw = false;
+        this.winningTeam = this.teamScore.blue > this.teamScore.orange ? 'blue' : 'orange';
+      }
+      return;
+    }
     const sorted = this.playerOrder
       .map(id => this.paddles[id])
       .sort((a, b) => b.score - a.score || b.hits - a.hits);
@@ -375,6 +408,8 @@ export class AirHockeyGame {
   getState() {
     return {
       roomCode: this.roomCode,
+      gameMode: this.gameMode,
+      teamScore: this.gameMode === 'team' ? { ...this.teamScore } : null,
       size: this.size,
       phase: this.phase,
       phaseTimer: Math.max(0, Number(this.phaseTimer.toFixed(1))),
@@ -393,6 +428,7 @@ export class AirHockeyGame {
           id: p.id,
           username: p.username,
           side: p.side,
+          team: p.team,
           color: p.color,
           isBot: p.isBot,
           x: Math.round(p.x),

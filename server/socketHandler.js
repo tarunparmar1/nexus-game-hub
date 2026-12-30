@@ -604,7 +604,8 @@ function launchGame(io, mm, code) {
 
     case 'air_hockey':
       gameInstance = new AirHockeyGame(code, room.players, {
-        duration: room.settings?.duration || 180
+        duration: room.settings?.duration || 180,
+        gameMode: room.settings?.gameMode || 'individual'
       });
       mm.activeGames.set(code, gameInstance);
       io.to(code).emit('game_started', {

@@ -4,6 +4,7 @@ export default function VirtualJoystick({
   size = 112,
   color = '#00f0ff',
   label = '',
+  deadZone = 0.14,
   onChange,
   className = ''
 }) {
@@ -32,11 +33,17 @@ export default function VirtualJoystick({
 
     setKnob({ x: dx, y: dy });
 
-    onChange?.({
-      x: dx / maxR,
-      y: dy / maxR
-    });
-  }, [maxR, onChange]);
+    const normDist = Math.min(1, dist / maxR);
+    if (normDist < deadZone) {
+      onChange?.({ x: 0, y: 0 });
+      return;
+    }
+    // Rescale smoothly from [deadZone..1] to [0..1]
+    const scaled = (normDist - deadZone) / (1 - deadZone);
+    const nx = dist > 0 ? (dx / dist) * scaled : 0;
+    const ny = dist > 0 ? (dy / dist) * scaled : 0;
+    onChange?.({ x: nx, y: ny });
+  }, [maxR, deadZone, onChange]);
 
   const handlePointerDown = (e) => {
     e.preventDefault();

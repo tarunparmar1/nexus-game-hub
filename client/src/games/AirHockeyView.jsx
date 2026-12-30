@@ -365,26 +365,38 @@ export default function AirHockeyView() {
           </span>
         </div>
 
-        {/* Timer + Player Score Pills */}
+        {/* Timer + Team or Individual Score Pills */}
         <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
           <span className="px-2 py-0.5 rounded bg-black/60 border border-white/15 font-mono text-xs font-black text-white shrink-0">
             {formatClock(gameState?.timeRemaining)}
           </span>
-          {paddles.map((p) => (
-            <div
-              key={p.id}
-              className="px-2 py-0.5 rounded border text-[10px] font-bold flex items-center gap-1.5 shrink-0"
-              style={{
-                borderColor: p.color,
-                backgroundColor: `${p.color}20`,
-                color: '#fff'
-              }}
-            >
-              <span className="w-2 h-2 rounded-full" style={{ backgroundColor: p.color }} />
-              <span className="hidden sm:inline truncate max-w-[68px]">{p.username}</span>
-              <span className="font-mono font-black">{p.score}</span>
-            </div>
-          ))}
+          {gameState?.gameMode === 'team' && gameState?.teamScore ? (
+            <>
+              <div className="px-2.5 py-0.5 rounded border border-cyan-400 bg-cyan-500/20 text-[11px] font-black text-cyan-200 font-mono shrink-0">
+                BLUE {gameState.teamScore.blue}
+              </div>
+              <span className="text-[10px] text-slate-400 font-bold">VS</span>
+              <div className="px-2.5 py-0.5 rounded border border-orange-400 bg-orange-500/20 text-[11px] font-black text-orange-200 font-mono shrink-0">
+                {gameState.teamScore.orange} ORANGE
+              </div>
+            </>
+          ) : (
+            paddles.map((p) => (
+              <div
+                key={p.id}
+                className="px-2 py-0.5 rounded border text-[10px] font-bold flex items-center gap-1.5 shrink-0"
+                style={{
+                  borderColor: p.color,
+                  backgroundColor: `${p.color}20`,
+                  color: '#fff'
+                }}
+              >
+                <span className="w-2 h-2 rounded-full" style={{ backgroundColor: p.color }} />
+                <span className="hidden sm:inline truncate max-w-[68px]">{p.username}</span>
+                <span className="font-mono font-black">{p.score}</span>
+              </div>
+            ))
+          )}
         </div>
 
         <div className="flex items-center gap-1.5 shrink-0">
