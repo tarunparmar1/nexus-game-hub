@@ -200,6 +200,11 @@ export function SocketProvider({ children }) {
       setGameState(state);
     });
 
+    // 2D Ludo update
+    socket.on('ludo_update', (state) => {
+      setGameState(state);
+    });
+
     // Game Over event
     socket.on('game_over', (data) => {
       setGameOverData(data);

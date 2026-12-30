@@ -12,6 +12,7 @@ import { RacingGame } from './games/racing.js';
 import { RocketLeagueGame } from './games/rocketLeague.js';
 import { RobotArenaGame } from './games/robotArena.js';
 import { AirHockeyGame } from './games/airHockey.js';
+import { LudoGame } from './games/ludo.js';
 import { GAME_CONFIG } from './matchmaking.js';
 
 export function setupSocketHandlers(io, mm) {
@@ -76,13 +77,17 @@ export function setupSocketHandlers(io, mm) {
             : (result.isSpectator ? `${user.username} is spectating the arena.` : `${user.username} joined the arena.`)
         });
 
-        // If reconnecting into a live game, send active game state
+        // If reconnecting or spectating a live game, send active game state immediately
         const activeGame = mm.activeGames.get(roomCode);
-        if (result.reconnected && activeGame && result.room.status === 'in_game') {
+        if ((result.reconnected || result.isSpectator) && activeGame && result.room.status === 'in_game') {
           const state = typeof activeGame.getClientState === 'function'
             ? activeGame.getClientState(activeGame.players?.[1] === user.id ? 1 : 2)
             : activeGame.getState();
-          socket.emit('game_started', { gameType: result.room.gameType, state });
+          socket.emit('game_started', {
+            gameType: result.room.gameType,
+            state,
+            isSpectator: Boolean(result.isSpectator)
+          });
         }
       }
       if (typeof callback === 'function') callback(result);
@@ -364,6 +369,45 @@ export function setupSocketHandlers(io, mm) {
       game.handleInput(user.id, input);
     });
 
+    // --- 5C. LUDO ---
+    socket.on('ludo_roll', ({ code }) => {
+      const game = mm.activeGames.get(code);
+      if (!game || game.gameType !== 'ludo') return;
+      const res = game.rollDice(user.id);
+      if (!res.success) return;
+      io.to(code).emit('ludo_update', game.getState());
+      scheduleLudoBotTurn(io, mm, code);
+    });
+
+    socket.on('ludo_move', ({ code, tokenId }) => {
+      const game = mm.activeGames.get(code);
+      if (!game || game.gameType !== 'ludo') return;
+      const res = game.moveToken(user.id, Number(tokenId));
+      if (!res.success) return;
+      io.to(code).emit('ludo_update', game.getState());
+      if (game.finished) {
+        const results = game.getResults();
+        const { matchRecord, updatedUsers } = db.recordFFAMatch(results);
+        io.to(code).emit('game_over', {
+          gameType: 'ludo',
+          mode: 'ffa',
+          winnerId: results.winnerId,
+          isDraw: false,
+          rankings: results.rankings,
+          participants: matchRecord.participants,
+          matchRecord,
+          updatedUsers
+        });
+        const room = mm.rooms.get(code);
+        if (room) {
+          room.status = 'finished';
+          mm.broadcastPublicRooms();
+        }
+        return;
+      }
+      scheduleLudoBotTurn(io, mm, code);
+    });
+
     // --- 6. CYBER RACING ---
     socket.on('racing_input', ({ code, inputs }) => {
       const game = mm.activeGames.get(code);
@@ -613,6 +657,18 @@ function launchGame(io, mm, code) {
         state: gameInstance.getState()
       });
       startAirHockeyLoop(io, mm, code);
+      break;
+
+    case 'ludo':
+      gameInstance = new LudoGame(code, room.players, {
+        threeSixRule: true
+      });
+      mm.activeGames.set(code, gameInstance);
+      io.to(code).emit('game_started', {
+        gameType: 'ludo',
+        state: gameInstance.getState()
+      });
+      scheduleLudoBotTurn(io, mm, code);
       break;
 
     case 'racing':
@@ -932,4 +988,51 @@ function startAirHockeyLoop(io, mm, code) {
   }, 33);
 
   mm.airHockeyTickIntervals.set(code, interval);
+}
+
+// NEXUS Ludo AI Bot Auto-Turn Scheduler
+function scheduleLudoBotTurn(io, mm, code) {
+  const game = mm.activeGames.get(code);
+  if (!game || game.gameType !== 'ludo' || game.finished) return;
+  const current = game.getCurrentPlayer();
+  if (!current || !current.isBot) return;
+
+  setTimeout(() => {
+    const active = mm.activeGames.get(code);
+    if (!active || active.finished) return;
+    if (active.getCurrentPlayerId() !== current.id) return;
+
+    if (active.phase === 'roll') {
+      active.rollDice(current.id);
+      io.to(code).emit('ludo_update', active.getState());
+      scheduleLudoBotTurn(io, mm, code);
+    } else if (active.phase === 'move') {
+      const best = active.chooseBestBotMove();
+      if (best !== null) {
+        active.moveToken(current.id, best);
+        io.to(code).emit('ludo_update', active.getState());
+        if (active.finished) {
+          const results = active.getResults();
+          const { matchRecord, updatedUsers } = db.recordFFAMatch(results);
+          io.to(code).emit('game_over', {
+            gameType: 'ludo',
+            mode: 'ffa',
+            winnerId: results.winnerId,
+            isDraw: false,
+            rankings: results.rankings,
+            participants: matchRecord.participants,
+            matchRecord,
+            updatedUsers
+          });
+          const room = mm.rooms.get(code);
+          if (room) {
+            room.status = 'finished';
+            mm.broadcastPublicRooms();
+          }
+          return;
+        }
+        scheduleLudoBotTurn(io, mm, code);
+      }
+    }
+  }, 650);
 }

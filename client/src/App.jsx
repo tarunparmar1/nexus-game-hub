@@ -17,6 +17,7 @@ import Connect4View from './games/Connect4View';
 import BattleshipView from './games/BattleshipView';
 import SnakeView from './games/SnakeView';
 import AirHockeyView from './games/AirHockeyView';
+import LudoView from './games/LudoView';
 
 // Lazy-load 3D Games so 2D games never download Three.js
 const RocketLeagueView = lazy(() => import('./games/rocket-league/RocketLeagueView'));
@@ -70,6 +71,8 @@ function MainContent() {
         return <SnakeView />;
       case 'air_hockey':
         return <AirHockeyView />;
+      case 'ludo':
+        return <LudoView />;
       case 'rocket_league':
         return (
           <Suspense fallback={<Game3DLoader title="NEXUS Rocket League" />}>

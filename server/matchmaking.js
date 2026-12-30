@@ -13,7 +13,8 @@ export const GAME_CONFIG = {
   racing: { minPlayers: 2, maxPlayers: 2, isTeam: false, hasDuration: false, hasRounds: true },
   rocket_league: { minPlayers: 2, maxPlayers: 8, isTeam: true, hasDuration: true, hasRounds: false, defaultDuration: 300 },
   robot_arena: { minPlayers: 2, maxPlayers: 8, isTeam: false, hasDuration: true, hasRounds: false, defaultDuration: 300 },
-  air_hockey: { minPlayers: 2, maxPlayers: 4, isTeam: false, hasDuration: true, hasRounds: false, defaultDuration: 180 }
+  air_hockey: { minPlayers: 2, maxPlayers: 4, isTeam: false, hasDuration: true, hasRounds: false, defaultDuration: 180 },
+  ludo: { minPlayers: 2, maxPlayers: 4, isTeam: false, hasDuration: false, hasRounds: false }
 };
 
 export class MatchmakingManager {
@@ -28,7 +29,8 @@ export class MatchmakingManager {
       racing: [],
       rocket_league: [],
       robot_arena: [],
-      air_hockey: []
+      air_hockey: [],
+      ludo: []
     };
     this.rooms = new Map(); // roomCode -> Room Object
     this.activeGames = new Map(); // roomCode -> Game Instance
@@ -46,14 +48,19 @@ export class MatchmakingManager {
   getPublicRooms() {
     const list = [];
     for (const [code, r] of this.rooms.entries()) {
-      if (r.isPublic && r.status === 'waiting') {
+      const canSpectateLive = r.status === 'in_game' && r.settings?.allowSpectators !== false;
+      if (r.isPublic && (r.status === 'waiting' || canSpectateLive)) {
         list.push({
           code,
           gameType: r.gameType,
           name: r.name,
+          status: r.status,
           host: r.host.username,
           playersCount: r.players.length,
           maxPlayers: r.maxPlayers,
+          allowSpectators: r.settings?.allowSpectators !== false,
+          spectatorsCount: (r.spectators || []).length,
+          maxSpectators: r.settings?.maxSpectators ?? 4,
           hasPassword: Boolean(r.password),
           gameMode: r.settings?.gameMode || 'standard',
           duration: r.settings?.duration || 300,

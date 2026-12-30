@@ -74,6 +74,7 @@ export default function RoomLobbyModal() {
     rocket_league: 'NEXUS Rocket League – Cyberball Arena',
     robot_arena: 'NEXUS Robot Arena – Cyber Warfare',
     air_hockey: 'NEXUS Air Hockey Arena (2–4P)',
+    ludo: 'NEXUS Ludo Arena (2–4P)',
     connect4: 'Connect 4 Master',
     battleship: 'Find Diamond',
     snake: 'Cyber Snake: Arena Duel'

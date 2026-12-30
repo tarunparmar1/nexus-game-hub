@@ -7,7 +7,7 @@ import { sound } from '../utils/audio';
 import {
   Gamepad2, Users, Bot, Globe, Plus, Sparkles,
   ArrowRight, Radio, Crosshair, HelpCircle, Loader2, X, Car,
-  Grid3X3, Gem, Zap, Lock, Play, MapPin, Disc3
+  Grid3X3, Gem, Zap, Lock, Play, MapPin, Disc3, Dices
 } from 'lucide-react';
 
 const GarageModal = lazy(() => import('./GarageModal'));
@@ -16,6 +16,7 @@ const GAME_ICON_MAP = {
   rocket_league: Car,
   robot_arena: Crosshair,
   air_hockey: Disc3,
+  ludo: Dices,
   connect4: Grid3X3,
   battleship: Gem,
   snake: Zap
@@ -65,6 +66,19 @@ export const GAMES = [
     description: 'Fast-paced top-down neon air hockey for up to 4 players. Defend your goal, bank shots off rounded walls, and dominate the arena.',
     bgGradient: 'from-cyan-500/25 via-purple-600/20 to-amber-500/15',
     accentColor: '#00f0ff'
+  },
+  {
+    id: 'ludo',
+    title: 'Ludo Arena',
+    subtitle: 'Traditional Indian Rules',
+    genre: 'Board Strategy (2–4P)',
+    previewImage: null,
+    players: '2–4 Players • Online or AI',
+    maxPlayers: 4,
+    isTeam: false,
+    description: 'Classic Indian Ludo with safe star zones, captures, extra turns, 3-consecutive-sixes rule, and smart AI bots.',
+    bgGradient: 'from-red-500/20 via-amber-500/15 to-blue-500/20',
+    accentColor: '#eab308'
   },
   {
     id: 'connect4',
@@ -215,14 +229,14 @@ export default function LobbyView({ onOverlayChange = null }) {
     }
   };
 
-  const handleJoinPublicRoom = (code, hasPassword = false) => {
+  const handleJoinPublicRoom = (code, hasPassword = false, asSpectator = false) => {
     sound.click();
     setJoinError('');
     let pw = '';
     if (hasPassword) {
       pw = window.prompt('Enter room password:') || '';
     }
-    joinRoom(code, { password: pw }).catch(err => setJoinError(String(err || 'Failed to join')));
+    joinRoom(code, { password: pw, asSpectator }).catch(err => setJoinError(String(err || 'Failed to join')));
   };
 
   const handleJoinByCode = (e) => {
@@ -507,11 +521,15 @@ export default function LobbyView({ onOverlayChange = null }) {
                   </div>
 
                   <button
-                    onClick={() => handleJoinPublicRoom(room.code, room.hasPassword)}
-                    className="px-3.5 py-2 rounded-xl text-xs font-bold text-black shadow-md transition hover:scale-105"
-                    style={{ background: `linear-gradient(135deg, ${theme.primary}, ${theme.secondary})` }}
+                    onClick={() => handleJoinPublicRoom(room.code, room.hasPassword, room.status === 'in_game')}
+                    className="px-3.5 py-2 rounded-xl text-xs font-bold text-black shadow-md transition hover:scale-105 shrink-0"
+                    style={{
+                      background: room.status === 'in_game'
+                        ? 'linear-gradient(135deg, #a855f7, #00f0ff)'
+                        : `linear-gradient(135deg, ${theme.primary}, ${theme.secondary})`
+                    }}
                   >
-                    Join
+                    {room.status === 'in_game' ? 'Watch' : 'Join'}
                   </button>
                 </div>
               );
