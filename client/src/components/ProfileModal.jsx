@@ -2,9 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../theme/ThemeContext';
 import { sound } from '../utils/audio';
-import { 
-  X, User, Shield, Key, History, Trophy, 
-  Check, AlertCircle, Sparkles, Flame, Swords 
+import {
+  X, User, Shield, Key, History, Trophy,
+  Check, AlertCircle, Sparkles, Flame, Swords
 } from 'lucide-react';
 
 export default function ProfileModal({ isOpen, onClose }) {
@@ -44,7 +44,7 @@ export default function ProfileModal({ isOpen, onClose }) {
         .then(data => {
           if (data.history) setMatchHistory(data.history);
         })
-        .catch(() => {})
+        .catch(() => { })
         .finally(() => setLoadingHistory(false));
     }
   }, [isOpen, activeTab, token]);
@@ -100,7 +100,7 @@ export default function ProfileModal({ isOpen, onClose }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
-      <div 
+      <div
         className="relative w-full max-w-2xl rounded-2xl border shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
         style={{
           backgroundColor: theme.bgCard,
@@ -109,7 +109,7 @@ export default function ProfileModal({ isOpen, onClose }) {
         }}
       >
         {/* Header Banner */}
-        <div 
+        <div
           className="p-6 border-b flex items-center justify-between relative overflow-hidden"
           style={{
             background: `linear-gradient(135deg, ${theme.bgSecondary}, ${theme.bgCard})`,
@@ -117,7 +117,7 @@ export default function ProfileModal({ isOpen, onClose }) {
           }}
         >
           <div className="flex items-center gap-4">
-            <div 
+            <div
               className={`w-16 h-16 rounded-2xl flex items-center justify-center text-3xl shadow-lg border-2 bg-gradient-to-br ${currentAvatarPreset.glow}`}
               style={{ borderColor: theme.primary }}
             >
@@ -145,15 +145,14 @@ export default function ProfileModal({ isOpen, onClose }) {
         </div>
 
         {/* Tab Navigation */}
-        <div 
+        <div
           className="flex border-b px-6 bg-black/20"
           style={{ borderColor: theme.border }}
         >
           <button
             onClick={() => { sound.click(); setActiveTab('profile'); }}
-            className={`py-3 px-4 font-bold text-sm border-b-2 transition flex items-center gap-2 ${
-              activeTab === 'profile' ? 'border-b-2' : 'border-transparent text-gray-400 hover:text-gray-200'
-            }`}
+            className={`py-3 px-4 font-bold text-sm border-b-2 transition flex items-center gap-2 ${activeTab === 'profile' ? 'border-b-2' : 'border-transparent text-gray-400 hover:text-gray-200'
+              }`}
             style={{
               borderColor: activeTab === 'profile' ? theme.primary : 'transparent',
               color: activeTab === 'profile' ? theme.primary : undefined
@@ -164,9 +163,8 @@ export default function ProfileModal({ isOpen, onClose }) {
           </button>
           <button
             onClick={() => { sound.click(); setActiveTab('edit'); }}
-            className={`py-3 px-4 font-bold text-sm border-b-2 transition flex items-center gap-2 ${
-              activeTab === 'edit' ? 'border-b-2' : 'border-transparent text-gray-400 hover:text-gray-200'
-            }`}
+            className={`py-3 px-4 font-bold text-sm border-b-2 transition flex items-center gap-2 ${activeTab === 'edit' ? 'border-b-2' : 'border-transparent text-gray-400 hover:text-gray-200'
+              }`}
             style={{
               borderColor: activeTab === 'edit' ? theme.primary : 'transparent',
               color: activeTab === 'edit' ? theme.primary : undefined
@@ -177,9 +175,8 @@ export default function ProfileModal({ isOpen, onClose }) {
           </button>
           <button
             onClick={() => { sound.click(); setActiveTab('history'); }}
-            className={`py-3 px-4 font-bold text-sm border-b-2 transition flex items-center gap-2 ${
-              activeTab === 'history' ? 'border-b-2' : 'border-transparent text-gray-400 hover:text-gray-200'
-            }`}
+            className={`py-3 px-4 font-bold text-sm border-b-2 transition flex items-center gap-2 ${activeTab === 'history' ? 'border-b-2' : 'border-transparent text-gray-400 hover:text-gray-200'
+              }`}
             style={{
               borderColor: activeTab === 'history' ? theme.primary : 'transparent',
               color: activeTab === 'history' ? theme.primary : undefined
@@ -192,9 +189,8 @@ export default function ProfileModal({ isOpen, onClose }) {
 
         {/* Feedback Alert */}
         {message && (
-          <div className={`mx-6 mt-4 p-3 rounded-xl flex items-center gap-2 text-sm font-medium ${
-            message.type === 'success' ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-rose-500/20 text-rose-300 border border-rose-500/40'
-          }`}>
+          <div className={`mx-6 mt-4 p-3 rounded-xl flex items-center gap-2 text-sm font-medium ${message.type === 'success' ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-rose-500/20 text-rose-300 border border-rose-500/40'
+            }`}>
             {message.type === 'success' ? <Check className="w-4 h-4" /> : <AlertCircle className="w-4 h-4" />}
             <span>{message.text}</span>
           </div>
@@ -206,7 +202,7 @@ export default function ProfileModal({ isOpen, onClose }) {
           {activeTab === 'profile' && (
             <div className="space-y-6">
               {/* Level & XP Progression */}
-              <div 
+              <div
                 className="p-4 rounded-xl border"
                 style={{ backgroundColor: `${theme.bgSecondary}80`, borderColor: theme.border }}
               >
@@ -218,7 +214,7 @@ export default function ProfileModal({ isOpen, onClose }) {
                   <span className="text-gray-400 text-xs">{user.xp || 0} XP Total</span>
                 </div>
                 <div className="w-full h-3 rounded-full bg-black/40 overflow-hidden border border-white/10">
-                  <div 
+                  <div
                     className="h-full transition-all duration-500 rounded-full"
                     style={{
                       width: `${xpProgressPercent}%`,
@@ -234,7 +230,7 @@ export default function ProfileModal({ isOpen, onClose }) {
 
               {/* Stats Grid */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                <div 
+                <div
                   className="p-4 rounded-xl border text-center"
                   style={{ backgroundColor: `${theme.bgSecondary}60`, borderColor: theme.border }}
                 >
@@ -244,7 +240,7 @@ export default function ProfileModal({ isOpen, onClose }) {
                   <div className="text-xs text-gray-400 font-semibold mt-1">ELO Rating</div>
                 </div>
 
-                <div 
+                <div
                   className="p-4 rounded-xl border text-center"
                   style={{ backgroundColor: `${theme.bgSecondary}60`, borderColor: theme.border }}
                 >
@@ -254,7 +250,7 @@ export default function ProfileModal({ isOpen, onClose }) {
                   <div className="text-xs text-gray-400 font-semibold mt-1">Wins</div>
                 </div>
 
-                <div 
+                <div
                   className="p-4 rounded-xl border text-center"
                   style={{ backgroundColor: `${theme.bgSecondary}60`, borderColor: theme.border }}
                 >
@@ -264,7 +260,7 @@ export default function ProfileModal({ isOpen, onClose }) {
                   <div className="text-xs text-gray-400 font-semibold mt-1">Losses</div>
                 </div>
 
-                <div 
+                <div
                   className="p-4 rounded-xl border text-center"
                   style={{ backgroundColor: `${theme.bgSecondary}60`, borderColor: theme.border }}
                 >
@@ -276,7 +272,7 @@ export default function ProfileModal({ isOpen, onClose }) {
               </div>
 
               {/* Rank Tier Information Card */}
-              <div 
+              <div
                 className="p-4 rounded-xl border flex items-center justify-between"
                 style={{ backgroundColor: `${theme.bgSecondary}60`, borderColor: theme.border }}
               >
@@ -388,9 +384,8 @@ export default function ProfileModal({ isOpen, onClose }) {
                         type="button"
                         key={preset.id}
                         onClick={() => { sound.click(); setSelectedAvatar(preset.id); }}
-                        className={`p-2.5 rounded-xl border flex flex-col items-center justify-center transition hover:scale-105 relative ${
-                          isSelected ? 'ring-2' : 'border-white/10 hover:border-white/30'
-                        }`}
+                        className={`p-2.5 rounded-xl border flex flex-col items-center justify-center transition hover:scale-105 relative ${isSelected ? 'ring-2' : 'border-white/10 hover:border-white/30'
+                          }`}
                         style={{
                           backgroundColor: `${theme.bgSecondary}90`,
                           borderColor: isSelected ? theme.primary : undefined
@@ -403,7 +398,7 @@ export default function ProfileModal({ isOpen, onClose }) {
                           {preset.name}
                         </span>
                         {isSelected && (
-                          <div 
+                          <div
                             className="absolute -top-1 -right-1 w-4 h-4 rounded-full flex items-center justify-center text-[10px] text-black font-black"
                             style={{ backgroundColor: theme.primary }}
                           >
@@ -429,16 +424,15 @@ export default function ProfileModal({ isOpen, onClose }) {
                         type="button"
                         key={t.id}
                         onClick={() => { sound.click(); setSelectedTheme(t.id); }}
-                        className={`p-3 rounded-xl border text-left transition flex items-center justify-between ${
-                          isSelected ? 'ring-2' : 'border-white/10'
-                        }`}
+                        className={`p-3 rounded-xl border text-left transition flex items-center justify-between ${isSelected ? 'ring-2' : 'border-white/10'
+                          }`}
                         style={{
                           backgroundColor: `${theme.bgSecondary}90`,
                           borderColor: isSelected ? t.primary : undefined
                         }}
                       >
                         <div className="flex items-center gap-2">
-                          <span 
+                          <span
                             className="w-4 h-4 rounded-full shadow-sm"
                             style={{ backgroundColor: t.primary, boxShadow: `0 0 10px ${t.primaryGlow}` }}
                           />
@@ -452,7 +446,7 @@ export default function ProfileModal({ isOpen, onClose }) {
               </div>
 
               {/* Change Password (Optional) */}
-              <div 
+              <div
                 className="p-4 rounded-xl border space-y-3"
                 style={{ backgroundColor: `${theme.bgSecondary}40`, borderColor: theme.border }}
               >

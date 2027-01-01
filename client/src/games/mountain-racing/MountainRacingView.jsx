@@ -115,11 +115,7 @@ function GLBPreviewCar({ path }) {
     const center = new THREE.Vector3();
     box.getSize(size);
     box.getCenter(center);
-    // Auto-align long axis of GLB car along Z (forward/back) track axis
     const wrap = new THREE.Group();
-    if (size.x > size.z) {
-      clone.rotation.y = Math.PI / 2;
-    }
     const s = 4.2 / Math.max(size.z, size.x, 0.001);
     clone.scale.setScalar(s);
     wrap.add(clone);
@@ -165,11 +161,17 @@ function RacingSimulation({ carSpec, inputRef, cameraMode, timeOfDay, stateRef, 
     return pts;
   }, [curve]);
 
+  const initSample = React.useMemo(() => {
+    const pt = curve.getPointAt(0.01);
+    const tan = curve.getTangentAt(0.01).normalize();
+    return { x: pt.x, y: Math.max(0.05, pt.y + 0.05), z: pt.z, yaw: Math.atan2(-tan.x, -tan.z) };
+  }, [curve]);
+
   const physRef = useRef({
-    x: 0,
-    y: 0.05,
-    z: 10,
-    yaw: 0,
+    x: initSample.x,
+    y: initSample.y,
+    z: initSample.z,
+    yaw: initSample.yaw,
     speed: 0,
     steerVisual: 0,
     pitch: 0,
@@ -258,15 +260,20 @@ function RacingSimulation({ carSpec, inputRef, cameraMode, timeOfDay, stateRef, 
       const targetY = Math.max(0.05, sample.pt.y + 0.05);
       p.y = THREE.MathUtils.lerp(p.y, targetY, Math.min(1, dt * 12));
 
-      // Guardrail boundary enforcement (never teleport; gently push back inside)
+      // Guardrail boundary enforcement: smoothly slide along road & reduce speed (never stick)
       const maxDist = ROAD_HALF_WIDTH + OFFROAD_MARGIN;
       if (dist > maxDist) {
         const nx = (sample.pt.x - p.x) / dist;
         const nz = (sample.pt.z - p.z) / dist;
-        p.x = sample.pt.x - nx * maxDist;
-        p.z = sample.pt.z - nz * maxDist;
-        p.speed *= 0.72;
-        p.shake = Math.max(p.shake, 0.28);
+        p.x = sample.pt.x - nx * (maxDist - 0.15);
+        p.z = sample.pt.z - nz * (maxDist - 0.15);
+        // Reduce speed cleanly on wall scrape
+        p.speed *= 0.84;
+        // Gently align yaw toward road tangent so the car glides off the wall instead of sticking
+        const roadYaw = Math.atan2(-sample.tan.x, -sample.tan.z);
+        const diff = Math.atan2(Math.sin(roadYaw - p.yaw), Math.cos(roadYaw - p.yaw));
+        p.yaw += diff * 0.18;
+        p.shake = Math.max(p.shake, 0.22);
       }
 
       // Soft obstacle collision checks
@@ -396,7 +403,7 @@ function RacingSimulation({ carSpec, inputRef, cameraMode, timeOfDay, stateRef, 
 
   return (
     <group>
-      <group ref={carRef} position={[0, 0.05, 10]}>
+      <group ref={carRef} position={[initSample.x, initSample.y, initSample.z]} rotation={[0, initSample.yaw, 0]}>
         <group ref={bodyRef}>
           <CarVisual car={carSpec} />
         </group>
@@ -434,7 +441,7 @@ export default function MountainRacingView() {
 
   const selectedCar = RACING_CARS.find((c) => c.id === selectedCarId) || RACING_CARS[0];
   const inputRef = useRef({ gas: false, brake: false, left: false, right: false, drift: false });
-  const stateRef = useRef({ resetCar: () => {} });
+  const stateRef = useRef({ resetCar: () => { } });
 
   // Keyboard bindings
   useEffect(() => {
