@@ -357,19 +357,56 @@ function RacingSimulation({ carSpec, inputRef, cameraMode, timeOfDay, stateRef, 
 
   const isNight = timeOfDay === 'night';
 
+  // AI / Opponent cars driving along the shared spline
+  const aiRefs = useRef([]);
+  const aiConfigs = React.useMemo(
+    () => [
+      { id: 'bot_1', car: RACING_CARS[1], t: 0.015, lane: -3.2, speed: 0.068 },
+      { id: 'bot_2', car: RACING_CARS[2], t: 0.025, lane: 3.2, speed: 0.074 },
+      { id: 'bot_3', car: RACING_CARS[0], t: 0.008, lane: 5.5, speed: 0.062 }
+    ],
+    []
+  );
+  const aiProgressRef = useRef(aiConfigs.map((a) => a.t));
+
+  useFrame((_, rawDelta) => {
+    const dt = Math.min(0.05, rawDelta);
+    aiConfigs.forEach((cfg, idx) => {
+      const ref = aiRefs.current[idx];
+      if (!ref) return;
+      aiProgressRef.current[idx] = (aiProgressRef.current[idx] + cfg.speed * dt) % 1;
+      const t = aiProgressRef.current[idx];
+      const pt = curve.getPointAt(t);
+      const tan = curve.getTangentAt(t).normalize();
+      const side = new THREE.Vector3(-tan.z, 0, tan.x).normalize();
+      const pos = pt.clone().addScaledVector(side, cfg.lane);
+      ref.position.set(pos.x, Math.max(0.05, pos.y + 0.05), pos.z);
+      ref.rotation.y = Math.atan2(-tan.x, -tan.z);
+    });
+  });
+
   return (
-    <group ref={carRef} position={[0, 0.05, 10]}>
-      <group ref={bodyRef}>
-        <CarVisual car={carSpec} />
+    <group>
+      <group ref={carRef} position={[0, 0.05, 10]}>
+        <group ref={bodyRef}>
+          <CarVisual car={carSpec} />
+        </group>
+        {/* Functional Headlight Beam illuminating the road ahead (especially at night) */}
+        <pointLight
+          position={[0, 1.1, -3.2]}
+          color="#e0f2fe"
+          intensity={isNight ? 45 : 0}
+          distance={isNight ? 36 : 1}
+          decay={1.6}
+        />
       </group>
-      {/* Functional Headlight Beam illuminating the road ahead (especially at night) */}
-      <pointLight
-        position={[0, 1.1, -3.2]}
-        color="#e0f2fe"
-        intensity={isNight ? 45 : 0}
-        distance={isNight ? 36 : 1}
-        decay={1.6}
-      />
+
+      {/* Rendered Bot / Opponent Cars */}
+      {aiConfigs.map((cfg, idx) => (
+        <group key={cfg.id} ref={(el) => { aiRefs.current[idx] = el; }}>
+          <CarVisual car={cfg.car} />
+        </group>
+      ))}
     </group>
   );
 }

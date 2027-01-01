@@ -10,6 +10,8 @@ import LeaderboardModal from './components/LeaderboardModal';
 import AuthModal from './components/AuthModal';
 import GameOverModal from './components/GameOverModal';
 import EmoteBar from './components/EmoteBar';
+import ServerStatusToast from './components/ServerStatusToast';
+import PlayerNameBar from './components/PlayerNameBar';
 import OrientationHint, { requestLandscapeFullscreen } from './components/mobile-controls/OrientationHint';
 
 // Game Views
@@ -99,13 +101,16 @@ function MainContent() {
 
   return (
     <div className="min-h-screen flex flex-col transition-colors duration-300">
-      {/* Show Navbar ONLY on the Homepage — hide in games, garage, create room, lobby & modals */}
+      {/* Show Navbar & Player Name Bar ONLY on the Homepage */}
       {isHomepage && (
-        <Navbar
-          onOpenProfile={() => setProfileOpen(true)}
-          onOpenLeaderboard={() => setLeaderboardOpen(true)}
-          onOpenAuth={() => setAuthOpen(true)}
-        />
+        <>
+          <Navbar
+            onOpenProfile={() => setProfileOpen(true)}
+            onOpenLeaderboard={() => setLeaderboardOpen(true)}
+            onOpenAuth={() => setAuthOpen(true)}
+          />
+          <PlayerNameBar />
+        </>
       )}
 
       <main className="flex-1">
@@ -124,6 +129,7 @@ function MainContent() {
       <LeaderboardModal isOpen={leaderboardOpen} onClose={() => setLeaderboardOpen(false)} />
       <AuthModal isOpen={authOpen} onClose={() => setAuthOpen(false)} />
       <GameOverModal />
+      <ServerStatusToast />
 
       {/* Mobile Horizontal View Helper */}
       {isHomepage && <OrientationHint globalMode />}

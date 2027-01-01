@@ -364,10 +364,10 @@ function RainEffect({ active }) {
   );
 }
 
-function RoadObstacle({ obs }) {
+function RoadObstacle({ obs, y = 0 }) {
   if (obs.type === 'cones') {
     return (
-      <group position={[obs.x, 0, obs.z]}>
+      <group position={[obs.x, y, obs.z]}>
         {[-0.9, 0, 0.9].map((dx, i) => (
           <group key={i} position={[dx, 0, 0]}>
             <mesh position={[0, 0.06, 0]} castShadow>
@@ -385,7 +385,7 @@ function RoadObstacle({ obs }) {
   }
   if (obs.type === 'barrier') {
     return (
-      <group position={[obs.x, 0, obs.z]}>
+      <group position={[obs.x, y, obs.z]}>
         <mesh position={[0, 0.62, 0]} castShadow receiveShadow>
           <boxGeometry args={[3.5, 1.24, 0.68]} />
           <meshStandardMaterial color="#cbd5e1" roughness={0.85} />
@@ -399,14 +399,14 @@ function RoadObstacle({ obs }) {
   }
   if (obs.type === 'log') {
     return (
-      <mesh position={[obs.x, 0.52, obs.z]} rotation={[0, 0.3, Math.PI / 2]} castShadow receiveShadow>
+      <mesh position={[obs.x, y + 0.52, obs.z]} rotation={[0, 0.3, Math.PI / 2]} castShadow receiveShadow>
         <cylinderGeometry args={[0.52, 0.56, 3.8, 10]} />
         <meshStandardMaterial color="#5c3a21" roughness={0.95} />
       </mesh>
     );
   }
   return (
-    <mesh position={[obs.x, 0.72, obs.z]} castShadow receiveShadow>
+    <mesh position={[obs.x, y + 0.72, obs.z]} castShadow receiveShadow>
       <dodecahedronGeometry args={[1.15, 1]} />
       <meshStandardMaterial color="#525a63" roughness={0.92} />
     </mesh>
@@ -636,10 +636,17 @@ export default function MountainEnvironment({ weather = 'sunny', timeOfDay = 'da
       {/* Alpine Snow Peaks */}
       <MountainPeaks />
 
-      {/* Strategic Track Obstacles */}
-      {TRACK_OBSTACLES.map((obs) => (
-        <RoadObstacle key={obs.id} obs={obs} />
-      ))}
+      {/* Strategic Track Obstacles (locked to road elevation so always visible) */}
+      {TRACK_OBSTACLES.map((obs) => {
+        const samplePts = curve.getPoints(120);
+        let bestY = 0;
+        let bestD = Infinity;
+        for (const p of samplePts) {
+          const d = (obs.x - p.x) ** 2 + (obs.z - p.z) ** 2;
+          if (d < bestD) { bestD = d; bestY = Math.max(0.05, p.y + 0.05); }
+        }
+        return <RoadObstacle key={obs.id} obs={obs} y={bestY} />;
+      })}
 
       {/* Rain Particles */}
       <RainEffect active={isRain} />
