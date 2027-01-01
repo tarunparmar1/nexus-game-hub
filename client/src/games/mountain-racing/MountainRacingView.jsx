@@ -115,10 +115,19 @@ function GLBPreviewCar({ path }) {
     const center = new THREE.Vector3();
     box.getSize(size);
     box.getCenter(center);
+    // Auto-align long axis of GLB car along Z (forward/back) track axis
+    const wrap = new THREE.Group();
+    if (size.x > size.z) {
+      clone.rotation.y = Math.PI / 2;
+    }
     const s = 4.2 / Math.max(size.z, size.x, 0.001);
     clone.scale.setScalar(s);
-    clone.position.set(-center.x * s, -box.min.y * s, -center.z * s);
-    return clone;
+    wrap.add(clone);
+    const box2 = new THREE.Box3().setFromObject(wrap);
+    const c2 = new THREE.Vector3();
+    box2.getCenter(c2);
+    wrap.position.set(-c2.x, -box2.min.y, -c2.z);
+    return wrap;
   }, [scene]);
   return <primitive object={root} />;
 }
@@ -323,11 +332,11 @@ function RacingSimulation({ carSpec, inputRef, cameraMode, timeOfDay, stateRef, 
 
     if (cameraMode === 'chase') {
       targetCam.current.set(
-        p.x + Math.sin(p.yaw) * 11.2 + sx,
-        p.y + 4.4 + sy,
-        p.z + Math.cos(p.yaw) * 11.2
+        p.x + Math.sin(p.yaw) * 8.2 + sx,
+        p.y + 3.6 + sy,
+        p.z + Math.cos(p.yaw) * 8.2
       );
-      lookTarget.current.set(p.x - Math.sin(p.yaw) * 6, p.y + 1.3, p.z - Math.cos(p.yaw) * 6);
+      lookTarget.current.set(p.x - Math.sin(p.yaw) * 10, p.y + 1.4, p.z - Math.cos(p.yaw) * 10);
     } else if (cameraMode === 'hood') {
       targetCam.current.set(
         p.x - Math.sin(p.yaw) * 0.4 + sx,

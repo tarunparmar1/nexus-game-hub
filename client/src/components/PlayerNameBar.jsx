@@ -31,8 +31,8 @@ export default function PlayerNameBar() {
   };
 
   return (
-    <div className="w-full border-b border-white/10 bg-[#0b1020]/90 backdrop-blur-sm">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+    <div className="relative z-40 mt-[64px] w-full border-b-2 border-cyan-500/30 bg-[#0b1020] shadow-lg">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
         <div className="flex items-center gap-2 min-w-0">
           <span className="p-1.5 rounded-lg bg-cyan-500/15 text-cyan-400 border border-cyan-500/30 shrink-0">
             <UserRound className="w-3.5 h-3.5" />

@@ -13,7 +13,7 @@ export const RACING_CARS = [
     name: 'Sports Racer',
     subtitle: 'Apex Coupe',
     modelPath: '/models/cars/blue_car.glb',
-    modelYawOffset: Math.PI - 0.18,
+    modelYawOffset: 0,
     color: '#00d4ff',
     stats: { speed: 86, accel: 88, handling: 76, stability: 72 },
     physics: { maxSpeed: 44.5, accel: 11.2, brake: 24, reverseMax: 7.5, turnRate: 1.65, grip: 6.2 }
@@ -33,7 +33,7 @@ export const RACING_CARS = [
     name: 'Hypercar',
     subtitle: 'V12 Stratos',
     modelPath: '/models/cars/car3.glb',
-    modelYawOffset: Math.PI - 0.18,
+    modelYawOffset: 0,
     color: '#ef4444',
     stats: { speed: 96, accel: 92, handling: 74, stability: 70 },
     physics: { maxSpeed: 47.0, accel: 12.6, brake: 26, reverseMax: 7.5, turnRate: 1.55, grip: 5.8 }
