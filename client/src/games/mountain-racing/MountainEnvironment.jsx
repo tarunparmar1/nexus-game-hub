@@ -456,12 +456,15 @@ export default function MountainEnvironment({ weather = 'sunny', timeOfDay = 'da
   const asphalt = useMemo(() => createAsphaltTextures(), []);
   const terrainTex = useMemo(() => createTerrainTexture(), []);
 
-  // Highway ribbon with proper UVs for PBR asphalt texture tiling
-  const roadGeo = useMemo(() => {
+  // Highway ribbon + solid left/right edge guardrail ribbons
+  const { roadGeo, railLeftGeo, railRightGeo } = useMemo(() => {
     const segs = 160;
     const positions = [];
     const uvs = [];
     const indices = [];
+    const lRailPos = [];
+    const rRailPos = [];
+    const railIdx = [];
 
     for (let i = 0; i <= segs; i++) {
       const t = i / segs;
@@ -477,9 +480,17 @@ export default function MountainEnvironment({ weather = 'sunny', timeOfDay = 'da
       uvs.push(0, t);
       uvs.push(1, t);
 
+      const GL = pt.clone().addScaledVector(side, -(ROAD_HALF_WIDTH + 0.3));
+      const GR = pt.clone().addScaledVector(side, ROAD_HALF_WIDTH + 0.3);
+      const yBot = Math.max(0.32, pt.y + 0.32);
+      const yTop = Math.max(0.92, pt.y + 0.92);
+      lRailPos.push(GL.x, yBot, GL.z, GL.x, yTop, GL.z);
+      rRailPos.push(GR.x, yBot, GR.z, GR.x, yTop, GR.z);
+
       if (i < segs) {
         const b = i * 2;
         indices.push(b, b + 1, b + 2, b + 1, b + 3, b + 2);
+        railIdx.push(b, b + 1, b + 2, b + 1, b + 3, b + 2);
       }
     }
 
@@ -488,18 +499,29 @@ export default function MountainEnvironment({ weather = 'sunny', timeOfDay = 'da
     rGeo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
     rGeo.setIndex(indices);
     rGeo.computeVertexNormals();
-    return rGeo;
+
+    const makeRail = (pos) => {
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      g.setIndex(railIdx);
+      g.computeVertexNormals();
+      return g;
+    };
+
+    return { roadGeo: rGeo, railLeftGeo: makeRail(lRailPos), railRightGeo: makeRail(rRailPos) };
   }, [curve]);
 
   useEffect(() => {
     return () => {
       roadGeo.dispose();
+      railLeftGeo.dispose();
+      railRightGeo.dispose();
       asphalt.map.dispose();
       asphalt.roughnessMap.dispose();
       asphalt.bumpMap.dispose();
       terrainTex.dispose();
     };
-  }, [roadGeo, asphalt, terrainTex]);
+  }, [roadGeo, railLeftGeo, railRightGeo, asphalt, terrainTex]);
 
   const isNight = timeOfDay === 'night';
   const isRain = weather === 'rain';
@@ -593,8 +615,14 @@ export default function MountainEnvironment({ weather = 'sunny', timeOfDay = 'da
         </mesh>
       </group>
 
-      {/* Guardrail Posts */}
+      {/* Guardrail Posts & Continuous Side Barrier Ribbons */}
       <GuardrailPosts curve={curve} />
+      <mesh geometry={railLeftGeo} castShadow receiveShadow>
+        <meshStandardMaterial color="#cbd5e1" metalness={0.7} roughness={0.35} side={THREE.DoubleSide} />
+      </mesh>
+      <mesh geometry={railRightGeo} castShadow receiveShadow>
+        <meshStandardMaterial color="#cbd5e1" metalness={0.7} roughness={0.35} side={THREE.DoubleSide} />
+      </mesh>
 
       {/* Roadside Lamps (glow brightly in Night mode) */}
       <RoadsideLamps curve={curve} isNight={isNight} />

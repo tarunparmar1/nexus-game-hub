@@ -13,6 +13,7 @@ export const RACING_CARS = [
     name: 'Sports Racer',
     subtitle: 'Apex Coupe',
     modelPath: '/models/cars/blue_car.glb',
+    modelYawOffset: Math.PI,
     color: '#00d4ff',
     stats: { speed: 86, accel: 88, handling: 76, stability: 72 },
     physics: { maxSpeed: 44.5, accel: 11.2, brake: 24, reverseMax: 7.5, turnRate: 1.65, grip: 6.2 }
@@ -22,6 +23,7 @@ export const RACING_CARS = [
     name: 'Off-Road Beast',
     subtitle: 'Alpine Rally SUV',
     modelPath: null, // Upgraded detailed rally SUV
+    modelYawOffset: 0,
     color: '#f59e0b',
     stats: { speed: 74, accel: 76, handling: 94, stability: 96 },
     physics: { maxSpeed: 39.0, accel: 9.8, brake: 22, reverseMax: 7.0, turnRate: 1.85, grip: 8.2 }
@@ -31,6 +33,7 @@ export const RACING_CARS = [
     name: 'Hypercar',
     subtitle: 'V12 Stratos',
     modelPath: '/models/cars/car3.glb',
+    modelYawOffset: Math.PI,
     color: '#ef4444',
     stats: { speed: 96, accel: 92, handling: 74, stability: 70 },
     physics: { maxSpeed: 47.0, accel: 12.6, brake: 26, reverseMax: 7.5, turnRate: 1.55, grip: 5.8 }
@@ -54,7 +57,7 @@ export const TRACK_POINTS = [
 ];
 
 export const ROAD_HALF_WIDTH = 9.5;
-export const OFFROAD_MARGIN = 4.2; // Shoulder zone before guardrail bounce
+export const OFFROAD_MARGIN = -1.25; // Keep full car width strictly inside edge guardrails
 
 // Shared spline builder used by BOTH environment rendering & physics boundary checks
 export function buildTrackCurve() {

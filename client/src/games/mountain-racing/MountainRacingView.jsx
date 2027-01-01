@@ -124,11 +124,20 @@ function GLBPreviewCar({ path }) {
 }
 
 function CarVisual({ car, braking = false }) {
-  if (!car.modelPath) return <StylizedOffRoadSUV color={car.color} braking={braking} />;
+  const yawOffset = car.modelYawOffset || 0;
+  if (!car.modelPath) {
+    return (
+      <group rotation={[0, yawOffset, 0]}>
+        <StylizedOffRoadSUV color={car.color} braking={braking} />
+      </group>
+    );
+  }
   return (
-    <Suspense fallback={<StylizedOffRoadSUV color={car.color} braking={braking} />}>
-      <GLBPreviewCar path={car.modelPath} />
-    </Suspense>
+    <group rotation={[0, yawOffset, 0]}>
+      <Suspense fallback={<StylizedOffRoadSUV color={car.color} braking={braking} />}>
+        <GLBPreviewCar path={car.modelPath} />
+      </Suspense>
+    </group>
   );
 }
 
