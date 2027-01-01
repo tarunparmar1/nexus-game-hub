@@ -22,6 +22,7 @@ import LudoView from './games/LudoView';
 // Lazy-load 3D Games so 2D games never download Three.js
 const RocketLeagueView = lazy(() => import('./games/rocket-league/RocketLeagueView'));
 const RobotArenaView = lazy(() => import('./games/robot-arena/RobotArenaView'));
+const MountainRacingView = lazy(() => import('./games/mountain-racing/MountainRacingView'));
 
 function Game3DLoader({ title }) {
   return (
@@ -83,6 +84,12 @@ function MainContent() {
         return (
           <Suspense fallback={<Game3DLoader title="NEXUS Robot Arena FPS" />}>
             <RobotArenaView />
+          </Suspense>
+        );
+      case 'racing':
+        return (
+          <Suspense fallback={<Game3DLoader title="Mountain Forest Racing 3D" />}>
+            <MountainRacingView />
           </Suspense>
         );
       default:

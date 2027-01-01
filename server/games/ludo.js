@@ -5,8 +5,8 @@
 // Progress model per token:
 //   -1       = HOME (yard)
 //    0..50   = Main 52-cell clockwise track (51 steps around before home entry)
-//   51..56   = Colored home stretch (56 is the final cell, 57 = FINISHED)
-//   57       = FINISHED (center triangle)
+//   51..55   = Colored home stretch (5 cells)
+//   56       = FINISHED (center home area)
 // ============================================================================
 
 export const LUDO_COLORS = ['red', 'green', 'yellow', 'blue'];
@@ -22,7 +22,7 @@ export const START_INDEX = {
 // Traditional safe cells on the 52-cell main track (4 starts + 4 stars)
 export const SAFE_CELLS = new Set([0, 8, 13, 21, 26, 34, 39, 47]);
 
-export const MAX_PROGRESS = 57;
+export const MAX_PROGRESS = 56;
 
 export function getGlobalTrackIndex(color, progress) {
   if (progress < 0 || progress > 50) return null;

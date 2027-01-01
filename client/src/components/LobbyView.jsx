@@ -7,7 +7,7 @@ import { sound } from '../utils/audio';
 import {
   Gamepad2, Users, Bot, Globe, Plus, Sparkles,
   ArrowRight, Radio, Crosshair, HelpCircle, Loader2, X, Car,
-  Grid3X3, Gem, Zap, Lock, Play, MapPin, Disc3, Dices
+  Grid3X3, Gem, Zap, Lock, Play, MapPin, Disc3, Dices, Mountain
 } from 'lucide-react';
 
 const GarageModal = lazy(() => import('./GarageModal'));
@@ -17,6 +17,7 @@ const GAME_ICON_MAP = {
   robot_arena: Crosshair,
   air_hockey: Disc3,
   ludo: Dices,
+  racing: Mountain,
   connect4: Grid3X3,
   battleship: Gem,
   snake: Zap
@@ -54,11 +55,25 @@ export const GAMES = [
     accentColor: '#a855f7'
   },
   {
+    id: 'racing',
+    title: 'Mountain Racing 3D',
+    subtitle: 'Forest Highway',
+    genre: '3D Arcade Racing (1–4P)',
+    previewImage: '/images/games/mountain_racing.svg',
+    players: '1–4 Players • 3 Laps',
+    is3D: true,
+    maxPlayers: 4,
+    isTeam: false,
+    description: 'Race across a winding Mountain Forest Highway with 3 selectable cars, dynamic weather, obstacles, drifting physics, and 3 camera modes.',
+    bgGradient: 'from-emerald-500/20 via-cyan-600/15 to-amber-500/15',
+    accentColor: '#10b981'
+  },
+  {
     id: 'air_hockey',
     title: 'Air Hockey Arena',
     subtitle: '4-Player Neon Table',
     genre: '2D Arcade Multiplayer',
-    previewImage: null,
+    previewImage: '/images/games/air_hockey.svg',
     players: '2–4 Players • FFA Arena',
     maxPlayers: 4,
     isTeam: false,
@@ -72,7 +87,7 @@ export const GAMES = [
     title: 'Ludo Arena',
     subtitle: 'Traditional Indian Rules',
     genre: 'Board Strategy (2–4P)',
-    previewImage: null,
+    previewImage: '/images/games/ludo.svg',
     players: '2–4 Players • Online or AI',
     maxPlayers: 4,
     isTeam: false,

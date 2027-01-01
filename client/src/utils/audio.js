@@ -255,6 +255,40 @@ class SoundManager {
       }, idx * 120);
     });
   }
+
+  diceRoll() {
+    if (this.muted) return;
+    const ticks = [0, 55, 110, 170, 235];
+    ticks.forEach((delay, idx) => {
+      setTimeout(() => {
+        this.playTone(260 + idx * 35 + Math.random() * 40, 'triangle', 0.04, 0.08);
+      }, delay);
+    });
+  }
+
+  diceLand() {
+    if (this.muted) return;
+    this.playTone(190, 'sine', 0.08, 0.16);
+  }
+
+  ludoStep() {
+    if (this.muted) return;
+    this.playTone(540 + Math.random() * 60, 'sine', 0.045, 0.07);
+  }
+
+  ludoCapture() {
+    if (this.muted) return;
+    this.playTone(420, 'sawtooth', 0.09, 0.16);
+    setTimeout(() => this.playTone(220, 'square', 0.14, 0.16), 65);
+  }
+
+  ludoHome() {
+    if (this.muted) return;
+    const notes = [523.25, 659.25, 783.99];
+    notes.forEach((freq, idx) => {
+      setTimeout(() => this.playTone(freq, 'triangle', 0.14, 0.14), idx * 70);
+    });
+  }
 }
 
 export const sound = new SoundManager();

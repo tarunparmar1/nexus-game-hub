@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360">
+  <defs>
+    <radialGradient id="bgGlow" cx="50%" cy="50%" r="60%">
+      <stop offset="0%" stop-color="#0f2942"/>
+      <stop offset="100%" stop-color="#060913"/>
+    </radialGradient>
+    <linearGradient id="puckTrail" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#00f0ff" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#00f0ff" stop-opacity="0.55"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#bgGlow)"/>
+  <!-- Table -->
+  <rect x="70" y="34" width="500" height="292" rx="44" fill="#0b1326" stroke="#1e3a5f" stroke-width="6"/>
+  <!-- Center Line & Circle -->
+  <line x1="320" y1="38" x2="320" y2="322" stroke="#38bdf8" stroke-opacity="0.3" stroke-width="3"/>
+  <line x1="74" y1="180" x2="566" y2="180" stroke="#38bdf8" stroke-opacity="0.22" stroke-width="2"/>
+  <circle cx="320" cy="180" r="64" fill="none" stroke="#00f0ff" stroke-opacity="0.45" stroke-width="3"/>
+  <!-- 4 Neon Goals -->
+  <line x1="255" y1="36" x2="385" y2="36" stroke="#ff3366" stroke-width="10" stroke-linecap="round"/>
+  <line x1="255" y1="324" x2="385" y2="324" stroke="#00f0ff" stroke-width="10" stroke-linecap="round"/>
+  <line x1="72" y1="125" x2="72" y2="235" stroke="#a855f7" stroke-width="10" stroke-linecap="round"/>
+  <line x1="568" y1="125" x2="568" y2="235" stroke="#facc15" stroke-width="10" stroke-linecap="round"/>
+  <!-- Puck Trail -->
+  <polygon points="180,210 340,152 340,188 180,236" fill="url(#puckTrail)"/>
+  <!-- Puck -->
+  <circle cx="348" cy="170" r="20" fill="#f8fafc" stroke="#00f0ff" stroke-width="5"/>
+  <!-- 4 Paddles -->
+  <g>
+    <circle cx="320" cy="278" r="28" fill="#0f172a" stroke="#00f0ff" stroke-width="6"/>
+    <circle cx="320" cy="278" r="12" fill="#00f0ff"/>
+  </g>
+  <g>
+    <circle cx="320" cy="82" r="28" fill="#0f172a" stroke="#ff3366" stroke-width="6"/>
+    <circle cx="320" cy="82" r="12" fill="#ff3366"/>
+  </g>
+  <g>
+    <circle cx="145" cy="180" r="28" fill="#0f172a" stroke="#a855f7" stroke-width="6"/>
+    <circle cx="145" cy="180" r="12" fill="#a855f7"/>
+  </g>
+  <g>
+    <circle cx="495" cy="180" r="28" fill="#0f172a" stroke="#facc15" stroke-width="6"/>
+    <circle cx="495" cy="180" r="12" fill="#facc15"/>
+  </g>
+</svg>

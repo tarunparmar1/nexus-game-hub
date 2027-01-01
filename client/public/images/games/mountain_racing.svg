@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0b132b"/>
+      <stop offset="45%" stop-color="#1c2541"/>
+      <stop offset="78%" stop-color="#2b6777"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+    <linearGradient id="sun" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fde68a"/>
+      <stop offset="100%" stop-color="#f97316"/>
+    </linearGradient>
+    <linearGradient id="road" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1e293b"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="carBody" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#06b6d4"/>
+      <stop offset="50%" stop-color="#22d3ee"/>
+      <stop offset="100%" stop-color="#3b82f6"/>
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="6" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Sky Background -->
+  <rect width="800" height="450" fill="url(#sky)"/>
+
+  <!-- Stars -->
+  <g fill="#ffffff" opacity="0.7">
+    <circle cx="90" cy="48" r="1.5"/>
+    <circle cx="170" cy="30" r="2"/>
+    <circle cx="290" cy="58" r="1.2"/>
+    <circle cx="480" cy="36" r="1.8"/>
+    <circle cx="610" cy="52" r="1.5"/>
+    <circle cx="720" cy="28" r="2"/>
+    <circle cx="65" cy="95" r="1.2"/>
+    <circle cx="745" cy="88" r="1.4"/>
+  </g>
+
+  <!-- Setting Sun -->
+  <circle cx="400" cy="205" r="68" fill="url(#sun)" opacity="0.92"/>
+  <g fill="#1c2541" opacity="0.22">
+    <rect x="320" y="210" width="160" height="5"/>
+    <rect x="320" y="224" width="160" height="7"/>
+    <rect x="320" y="240" width="160" height="9"/>
+  </g>
+
+  <!-- Distant Mountains -->
+  <polygon points="0,260 110,150 220,230 330,135 450,235 580,145 710,225 800,170 800,290 0,290" fill="#132238"/>
+  <!-- Midground Snow-Tipped Peaks -->
+  <polygon points="0,285 95,185 170,285" fill="#1f3b4d"/>
+  <polygon points="95,185 118,215 95,208 74,217" fill="#cbd5e1" opacity="0.8"/>
+  <polygon points="560,285 675,172 790,285" fill="#1f3b4d"/>
+  <polygon points="675,172 702,202 675,194 648,204" fill="#cbd5e1" opacity="0.8"/>
+
+  <!-- Forest Hills -->
+  <path d="M0,265 Q180,235 400,262 T800,255 L800,450 L0,450 Z" fill="#064e3b"/>
+
+  <!-- Pine Trees Left -->
+  <g fill="#022c22">
+    <polygon points="45,305 68,240 91,305"/>
+    <polygon points="95,295 115,235 135,295"/>
+    <polygon points="150,282 168,232 186,282"/>
+    <polygon points="205,274 220,236 235,274"/>
+    <polygon points="10,335 38,258 66,335"/>
+  </g>
+  <!-- Pine Trees Right -->
+  <g fill="#022c22">
+    <polygon points="565,274 580,236 595,274"/>
+    <polygon points="614,282 632,232 650,282"/>
+    <polygon points="665,296 685,235 705,296"/>
+    <polygon points="712,308 735,240 758,308"/>
+    <polygon points="736,340 765,260 794,340"/>
+  </g>
+
+  <!-- Winding Highway -->
+  <polygon points="362,258 438,258 680,450 120,450" fill="url(#road)"/>
+  <!-- Guardrails / Neon Edge Lines -->
+  <line x1="362" y1="258" x2="120" y2="450" stroke="#10b981" stroke-width="5" filter="url(#glow)"/>
+  <line x1="438" y1="258" x2="680" y2="450" stroke="#10b981" stroke-width="5" filter="url(#glow)"/>
+
+  <!-- Dashed Center Line -->
+  <g stroke="#fbbf24" stroke-linecap="round">
+    <line x1="400" y1="264" x2="400" y2="276" stroke-width="3"/>
+    <line x1="400" y1="288" x2="400" y2="308" stroke-width="4.5"/>
+    <line x1="400" y1="326" x2="400" y2="356" stroke-width="6.5"/>
+    <line x1="400" y1="382" x2="400" y2="424" stroke-width="9"/>
+  </g>
+
+  <!-- Start/Finish Arch Banner -->
+  <g opacity="0.9">
+    <rect x="292" y="218" width="8" height="44" fill="#334155"/>
+    <rect x="500" y="218" width="8" height="44" fill="#334155"/>
+    <rect x="292" y="212" width="216" height="16" rx="3" fill="#0f172a" stroke="#22d3ee" stroke-width="2"/>
+    <text x="400" y="224" text-anchor="middle" font-family="monospace" font-weight="bold" font-size="10" fill="#22d3ee" letter-spacing="3">MOUNTAIN GP</text>
+  </g>
+
+  <!-- Stylized Sports Car (Rear 3/4 view racing forward) -->
+  <g transform="translate(400, 368)">
+    <!-- Shadow -->
+    <ellipse cx="0" cy="24" rx="76" ry="14" fill="#000000" opacity="0.55"/>
+    <!-- Exhaust Glow -->
+    <circle cx="-26" cy="14" r="9" fill="#06b6d4" opacity="0.85" filter="url(#glow)"/>
+    <circle cx="26" cy="14" r="9" fill="#06b6d4" opacity="0.85" filter="url(#glow)"/>
+    <!-- Tires -->
+    <rect x="-64" y="-2" width="22" height="28" rx="6" fill="#09090b"/>
+    <rect x="42" y="-2" width="22" height="28" rx="6" fill="#09090b"/>
+    <!-- Lower Body -->
+    <path d="M-58,12 L-54,-10 L-32,-26 L32,-26 L54,-10 L58,12 Z" fill="url(#carBody)"/>
+    <!-- Cabin / Windshield -->
+    <path d="M-36,-22 L-22,-42 L22,-42 L36,-22 Z" fill="#0f172a" stroke="#67e8f9" stroke-width="1.5"/>
+    <!-- Spoiler -->
+    <rect x="-50" y="-30" width="100" height="6" rx="2" fill="#0f172a" stroke="#22d3ee" stroke-width="1.5"/>
+    <rect x="-36" y="-24" width="6" height="10" fill="#0f172a"/>
+    <rect x="30" y="-24" width="6" height="10" fill="#0f172a"/>
+    <!-- Taillights -->
+    <rect x="-48" y="-2" width="24" height="6" rx="2" fill="#ef4444" filter="url(#glow)"/>
+    <rect x="24" y="-2" width="24" height="6" rx="2" fill="#ef4444" filter="url(#glow)"/>
+    <!-- License Plate Accent -->
+    <rect x="-14" y="4" width="28" height="8" rx="1" fill="#0f172a"/>
+  </g>
+
+  <!-- Subtle Speed Lines -->
+  <g stroke="#e0f2fe" stroke-width="2" opacity="0.35">
+    <line x1="70" y1="395" x2="170" y2="345"/>
+    <line x1="730" y1="395" x2="630" y2="345"/>
+    <line x1="40" y1="435" x2="150" y2="380"/>
+    <line x1="760" y1="435" x2="650" y2="380"/>
+  </g>
+</svg>
