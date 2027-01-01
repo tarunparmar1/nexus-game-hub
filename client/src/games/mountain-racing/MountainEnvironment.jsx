@@ -7,17 +7,8 @@
 import React, { useMemo, useRef, useEffect } from 'react';
 import * as THREE from 'three';
 import { useFrame, useThree } from '@react-three/fiber';
-import { Environment, Lightformer, Sky } from '@react-three/drei';
-import { TRACK_POINTS, ROAD_HALF_WIDTH, TRACK_OBSTACLES } from './racingConfig';
-
-function buildCurve() {
-  return new THREE.CatmullRomCurve3(
-    TRACK_POINTS.map(([x, y, z]) => new THREE.Vector3(x, y, z)),
-    true,
-    'catmullrom',
-    0.5
-  );
-}
+import { Environment, Lightformer, Sky, Stars } from '@react-three/drei';
+import { buildTrackCurve, ROAD_HALF_WIDTH, TRACK_OBSTACLES } from './racingConfig';
 
 // Generate procedural PBR asphalt textures (diffuse, roughness, bump)
 function createAsphaltTextures() {
@@ -422,8 +413,46 @@ function RoadObstacle({ obs }) {
   );
 }
 
-export default function MountainEnvironment({ weather = 'sunny' }) {
-  const curve = useMemo(() => buildCurve(), []);
+// Periodic Roadside Lamps (emissive glow at night)
+function RoadsideLamps({ curve, isNight, count = 18 }) {
+  const lamps = useMemo(() => {
+    const arr = [];
+    for (let i = 0; i < count; i++) {
+      const t = i / count;
+      const pt = curve.getPointAt(t);
+      const tan = curve.getTangentAt(t).normalize();
+      const side = new THREE.Vector3(-tan.z, 0, tan.x).normalize();
+      const dir = i % 2 === 0 ? 1 : -1;
+      const pos = pt.clone().addScaledVector(side, dir * (ROAD_HALF_WIDTH + 1.8));
+      arr.push({ x: pos.x, y: Math.max(0, pos.y), z: pos.z });
+    }
+    return arr;
+  }, [curve, count]);
+
+  return (
+    <group>
+      {lamps.map((l, i) => (
+        <group key={i} position={[l.x, l.y, l.z]}>
+          <mesh position={[0, 3.0, 0]} castShadow>
+            <cylinderGeometry args={[0.1, 0.14, 6.0, 6]} />
+            <meshStandardMaterial color="#334155" metalness={0.7} roughness={0.4} />
+          </mesh>
+          <mesh position={[0, 6.05, 0]}>
+            <sphereGeometry args={[0.28, 8, 8]} />
+            <meshStandardMaterial
+              color={isNight ? '#fef08a' : '#e2e8f0'}
+              emissive={isNight ? '#fde047' : '#000000'}
+              emissiveIntensity={isNight ? 2.4 : 0}
+            />
+          </mesh>
+        </group>
+      ))}
+    </group>
+  );
+}
+
+export default function MountainEnvironment({ weather = 'sunny', timeOfDay = 'day' }) {
+  const curve = useMemo(() => buildTrackCurve(), []);
   const asphalt = useMemo(() => createAsphaltTextures(), []);
   const terrainTex = useMemo(() => createTerrainTexture(), []);
 
@@ -472,44 +501,49 @@ export default function MountainEnvironment({ weather = 'sunny' }) {
     };
   }, [roadGeo, asphalt, terrainTex]);
 
+  const isNight = timeOfDay === 'night';
   const isRain = weather === 'rain';
   const isMist = weather === 'mist';
-  const fogColor = isRain ? '#415061' : isMist ? '#9fb1c4' : '#b8d4e8';
-  const fogFar = isMist ? 135 : isRain ? 175 : 260;
+  const fogColor = isNight ? '#0a1122' : isRain ? '#415061' : isMist ? '#9fb1c4' : '#b8d4e8';
+  const fogFar = isMist ? 135 : isNight ? 185 : isRain ? 175 : 260;
 
   return (
     <group name="mountain_forest_environment">
       <color attach="background" args={[fogColor]} />
-      <fog attach="fog" args={[fogColor, 42, fogFar]} />
+      <fog attach="fog" args={[fogColor, isNight ? 32 : 42, fogFar]} />
 
-      {/* Realistic Atmospheric Sky */}
-      <Sky
-        distance={450000}
-        sunPosition={isRain ? [20, 12, -80] : [80, 48, 60]}
-        inclination={0.48}
-        azimuth={0.25}
-        turbidity={isRain ? 12 : isMist ? 8 : 4.5}
-        rayleigh={isRain ? 1.8 : 1.1}
-      />
+      {/* Realistic Atmospheric Sky (Day) or Starry Night Sky */}
+      {isNight ? (
+        <Stars radius={180} depth={60} count={1800} factor={3.5} saturation={0.1} fade speed={0.5} />
+      ) : (
+        <Sky
+          distance={450000}
+          sunPosition={isRain ? [20, 12, -80] : [80, 48, 60]}
+          inclination={0.48}
+          azimuth={0.25}
+          turbidity={isRain ? 12 : isMist ? 8 : 4.5}
+          rayleigh={isRain ? 1.8 : 1.1}
+        />
+      )}
 
       {/* Local HDR Environment Lighting for Metallic Car Reflections (No Network Fetch) */}
       <Environment resolution={128} frames={1}>
-        <Lightformer intensity={2.2} position={[0, 12, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[30, 30, 1]} color="#dbeafe" />
-        <Lightformer intensity={1.8} position={[18, 6, 12]} scale={[12, 8, 1]} color="#fef3c7" />
-        <Lightformer intensity={0.9} position={[-18, 5, -12]} scale={[14, 8, 1]} color="#93c5fd" />
-        <Lightformer intensity={0.5} position={[0, -5, 0]} rotation={[-Math.PI / 2, 0, 0]} scale={[40, 40, 1]} color="#334155" />
+        <Lightformer intensity={isNight ? 0.65 : 2.2} position={[0, 12, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[30, 30, 1]} color={isNight ? '#334155' : '#dbeafe'} />
+        <Lightformer intensity={isNight ? 0.45 : 1.8} position={[18, 6, 12]} scale={[12, 8, 1]} color={isNight ? '#60a5fa' : '#fef3c7'} />
+        <Lightformer intensity={isNight ? 0.35 : 0.9} position={[-18, 5, -12]} scale={[14, 8, 1]} color="#93c5fd" />
+        <Lightformer intensity={0.25} position={[0, -5, 0]} rotation={[-Math.PI / 2, 0, 0]} scale={[40, 40, 1]} color="#1e293b" />
       </Environment>
 
       {/* Sky-to-Ground Hemisphere Bounce Light */}
       <hemisphereLight
-        args={[isRain ? '#94a3b8' : '#dbeafe', '#2c3d29', isRain ? 0.6 : 0.85]}
+        args={[isNight ? '#3b5284' : isRain ? '#94a3b8' : '#dbeafe', isNight ? '#0f172a' : '#2c3d29', isNight ? 0.55 : isRain ? 0.6 : 0.85]}
       />
 
-      {/* Primary Natural Sunlight with Soft Shadows */}
+      {/* Primary Natural Sunlight / Moonlight with Soft Shadows */}
       <directionalLight
         position={[90, 110, 65]}
-        intensity={isRain ? 1.1 : 2.35}
-        color={isRain ? '#cbd5e1' : '#fff3db'}
+        intensity={isNight ? 0.85 : isRain ? 1.1 : 2.35}
+        color={isNight ? '#93c5fd' : isRain ? '#cbd5e1' : '#fff3db'}
         castShadow
         shadow-mapSize={[1024, 1024]}
         shadow-camera-left={-120}
@@ -561,6 +595,9 @@ export default function MountainEnvironment({ weather = 'sunny' }) {
 
       {/* Guardrail Posts */}
       <GuardrailPosts curve={curve} />
+
+      {/* Roadside Lamps (glow brightly in Night mode) */}
+      <RoadsideLamps curve={curve} isNight={isNight} />
 
       {/* Multi-tier Instanced Pine Forest */}
       <InstancedForest curve={curve} count={170} />

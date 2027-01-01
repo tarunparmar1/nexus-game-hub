@@ -15,9 +15,9 @@ import * as THREE from 'three';
 import { useSocket } from '../../context/SocketContext';
 import { useTheme } from '../../theme/ThemeContext';
 import { sound } from '../../utils/audio';
-import { RACING_CARS, TOTAL_LAPS, TRACK_OBSTACLES } from './racingConfig';
+import { RACING_CARS, TOTAL_LAPS, TRACK_OBSTACLES, ROAD_HALF_WIDTH, OFFROAD_MARGIN, SPEED_TO_KMH, buildTrackCurve } from './racingConfig';
 import MountainEnvironment from './MountainEnvironment';
-import { LogOut, Camera, CloudRain, Sun, CloudFog, RotateCcw, Flag, Trophy, Play } from 'lucide-react';
+import { LogOut, Camera, CloudRain, Sun, Moon, CloudFog, RotateCcw, Flag, Trophy, Play } from 'lucide-react';
 
 function StylizedOffRoadSUV({ color = '#f59e0b', braking = false }) {
   return (
@@ -132,15 +132,28 @@ function CarVisual({ car, braking = false }) {
   );
 }
 
-function RacingSimulation({ carSpec, inputRef, cameraMode, stateRef, onHudUpdate, onFinish }) {
+function RacingSimulation({ carSpec, inputRef, cameraMode, timeOfDay, stateRef, onHudUpdate, onFinish }) {
   const { camera } = useThree();
   const carRef = useRef();
   const bodyRef = useRef();
+  const curve = React.useMemo(() => buildTrackCurve(), []);
+  const trackSamples = React.useMemo(() => {
+    const N = 200;
+    const pts = [];
+    for (let i = 0; i < N; i++) {
+      const t = i / N;
+      pts.push({ pt: curve.getPointAt(t), tan: curve.getTangentAt(t).normalize() });
+    }
+    return pts;
+  }, [curve]);
+
   const physRef = useRef({
     x: 0,
+    y: 0.05,
     z: 10,
     yaw: 0,
     speed: 0,
+    steerVisual: 0,
     pitch: 0,
     roll: 0,
     lap: 1,
@@ -153,12 +166,30 @@ function RacingSimulation({ carSpec, inputRef, cameraMode, stateRef, onHudUpdate
   const targetCam = useRef(new THREE.Vector3());
   const lookTarget = useRef(new THREE.Vector3());
 
+  const findNearestSample = (x, z) => {
+    let best = trackSamples[0];
+    let bestDist = Infinity;
+    for (let i = 0; i < trackSamples.length; i++) {
+      const s = trackSamples[i];
+      const dx = x - s.pt.x;
+      const dz = z - s.pt.z;
+      const d2 = dx * dx + dz * dz;
+      if (d2 < bestDist) {
+        bestDist = d2;
+        best = s;
+      }
+    }
+    return { sample: best, dist: Math.sqrt(bestDist) };
+  };
+
   useEffect(() => {
     stateRef.current.resetCar = () => {
       const p = physRef.current;
-      p.x = 0;
-      p.z = 10;
-      p.yaw = 0;
+      const { sample } = findNearestSample(p.x, p.z);
+      p.x = sample.pt.x;
+      p.y = Math.max(0.05, sample.pt.y + 0.05);
+      p.z = sample.pt.z;
+      p.yaw = Math.atan2(-sample.tan.x, -sample.tan.z);
       p.speed = 0;
     };
   }, [stateRef]);
@@ -170,29 +201,55 @@ function RacingSimulation({ carSpec, inputRef, cameraMode, stateRef, onHudUpdate
     const spec = carSpec.physics;
 
     if (!p.finished) {
-      // Acceleration / Braking / Reverse
+      const { sample, dist } = findNearestSample(p.x, p.z);
+      const isOffRoad = dist > ROAD_HALF_WIDTH;
+
+      // Balanced Acceleration / Braking / Reverse
+      const effMaxSpeed = isOffRoad ? spec.maxSpeed * 0.58 : spec.maxSpeed;
       if (inp.gas) {
-        p.speed = Math.min(spec.maxSpeed, p.speed + spec.accel * dt);
+        p.speed = Math.min(effMaxSpeed, p.speed + (isOffRoad ? spec.accel * 0.65 : spec.accel) * dt);
       } else if (inp.brake) {
-        p.speed = Math.max(-18, p.speed - spec.brake * dt);
+        if (p.speed > 0.5) {
+          p.speed = Math.max(0, p.speed - spec.brake * dt);
+        } else {
+          p.speed = Math.max(-spec.reverseMax, p.speed - spec.brake * 0.55 * dt);
+        }
       } else {
-        p.speed *= Math.pow(0.96, dt * 60);
+        p.speed *= Math.pow(isOffRoad ? 0.92 : 0.97, dt * 60);
       }
 
       if (inp.drift) {
         p.speed *= Math.pow(0.985, dt * 60);
       }
 
-      // Speed-dependent steering
-      const speedFactor = Math.min(1, Math.abs(p.speed) / 14);
+      // Smooth progressive speed-dependent steering (less sensitive at high speed)
+      const targetSteer = (inp.left ? 1 : 0) - (inp.right ? 1 : 0);
+      p.steerVisual = THREE.MathUtils.lerp(p.steerVisual, targetSteer, Math.min(1, dt * 8));
+      const speedNorm = Math.min(1, Math.abs(p.speed) / spec.maxSpeed);
+      const highSpeedDamp = 1.0 - speedNorm * 0.42;
+      const minTurn = Math.min(1, Math.abs(p.speed) / 8);
       const dirSign = p.speed >= 0 ? 1 : -1;
-      const steer = (inp.left ? 1 : 0) - (inp.right ? 1 : 0);
-      const driftBoost = inp.drift ? 1.35 : 1.0;
-      p.yaw += steer * spec.turnRate * driftBoost * speedFactor * dirSign * dt;
+      const driftBoost = inp.drift ? 1.28 : 1.0;
+      p.yaw += p.steerVisual * spec.turnRate * highSpeedDamp * driftBoost * minTurn * dirSign * dt;
 
       // Forward movement (-Z forward at yaw = 0)
       p.x -= Math.sin(p.yaw) * p.speed * dt;
       p.z -= Math.cos(p.yaw) * p.speed * dt;
+
+      // Smooth road elevation alignment
+      const targetY = Math.max(0.05, sample.pt.y + 0.05);
+      p.y = THREE.MathUtils.lerp(p.y, targetY, Math.min(1, dt * 12));
+
+      // Guardrail boundary enforcement (never teleport; gently push back inside)
+      const maxDist = ROAD_HALF_WIDTH + OFFROAD_MARGIN;
+      if (dist > maxDist) {
+        const nx = (sample.pt.x - p.x) / dist;
+        const nz = (sample.pt.z - p.z) / dist;
+        p.x = sample.pt.x - nx * maxDist;
+        p.z = sample.pt.z - nz * maxDist;
+        p.speed *= 0.72;
+        p.shake = Math.max(p.shake, 0.28);
+      }
 
       // Soft obstacle collision checks
       for (const obs of TRACK_OBSTACLES) {
@@ -228,16 +285,15 @@ function RacingSimulation({ carSpec, inputRef, cameraMode, stateRef, onHudUpdate
     p.shake = Math.max(0, p.shake - dt * 1.8);
 
     // Sync car transform + realistic suspension pitch, roll & micro-bounce
-    const steer = (inp.left ? 1 : 0) - (inp.right ? 1 : 0);
     const speedRatio = Math.min(1, Math.abs(p.speed) / spec.maxSpeed);
-    const targetRoll = steer * speedRatio * (inp.drift ? 0.095 : 0.055);
-    const targetPitch = inp.brake ? 0.045 : inp.gas ? -0.028 : 0;
+    const targetRoll = p.steerVisual * speedRatio * (inp.drift ? 0.085 : 0.048);
+    const targetPitch = inp.brake ? 0.042 : inp.gas ? -0.024 : 0;
     p.roll = THREE.MathUtils.lerp(p.roll, targetRoll, Math.min(1, dt * 8));
     p.pitch = THREE.MathUtils.lerp(p.pitch, targetPitch, Math.min(1, dt * 8));
-    const bump = Math.sin(performance.now() * 0.018) * 0.012 * speedRatio;
+    const bump = Math.sin(performance.now() * 0.018) * 0.01 * speedRatio;
 
     if (carRef.current) {
-      carRef.current.position.set(p.x, 0.05 + bump, p.z);
+      carRef.current.position.set(p.x, p.y + bump, p.z);
       carRef.current.rotation.y = p.yaw;
     }
     if (bodyRef.current) {
@@ -258,21 +314,21 @@ function RacingSimulation({ carSpec, inputRef, cameraMode, stateRef, onHudUpdate
 
     if (cameraMode === 'chase') {
       targetCam.current.set(
-        p.x + Math.sin(p.yaw) * 11.5 + sx,
-        4.8 + sy,
-        p.z + Math.cos(p.yaw) * 11.5
+        p.x + Math.sin(p.yaw) * 11.2 + sx,
+        p.y + 4.4 + sy,
+        p.z + Math.cos(p.yaw) * 11.2
       );
-      lookTarget.current.set(p.x - Math.sin(p.yaw) * 6, 1.4, p.z - Math.cos(p.yaw) * 6);
+      lookTarget.current.set(p.x - Math.sin(p.yaw) * 6, p.y + 1.3, p.z - Math.cos(p.yaw) * 6);
     } else if (cameraMode === 'hood') {
       targetCam.current.set(
         p.x - Math.sin(p.yaw) * 0.4 + sx,
-        2.0 + sy,
+        p.y + 1.9 + sy,
         p.z - Math.cos(p.yaw) * 0.4
       );
-      lookTarget.current.set(p.x - Math.sin(p.yaw) * 20, 1.5, p.z - Math.cos(p.yaw) * 20);
+      lookTarget.current.set(p.x - Math.sin(p.yaw) * 20, p.y + 1.4, p.z - Math.cos(p.yaw) * 20);
     } else {
-      targetCam.current.set(p.x + 18, 12, p.z + 18);
-      lookTarget.current.set(p.x, 1.2, p.z);
+      targetCam.current.set(p.x + 18, p.y + 12, p.z + 18);
+      lookTarget.current.set(p.x, p.y + 1.2, p.z);
     }
 
     camera.position.lerp(targetCam.current, Math.min(1, dt * 8));
@@ -283,18 +339,28 @@ function RacingSimulation({ carSpec, inputRef, cameraMode, stateRef, onHudUpdate
     if (hudTimerRef.current >= 0.1) {
       hudTimerRef.current = 0;
       onHudUpdate({
-        speed: Math.round(Math.abs(p.speed) * 3.1),
+        speed: Math.round(Math.abs(p.speed) * SPEED_TO_KMH),
         lap: p.lap,
         elapsed: (Date.now() - p.startTime) / 1000
       });
     }
   });
 
+  const isNight = timeOfDay === 'night';
+
   return (
     <group ref={carRef} position={[0, 0.05, 10]}>
       <group ref={bodyRef}>
         <CarVisual car={carSpec} />
       </group>
+      {/* Functional Headlight Beam illuminating the road ahead (especially at night) */}
+      <pointLight
+        position={[0, 1.1, -3.2]}
+        color="#e0f2fe"
+        intensity={isNight ? 45 : 0}
+        distance={isNight ? 36 : 1}
+        decay={1.6}
+      />
     </group>
   );
 }
@@ -306,6 +372,7 @@ export default function MountainRacingView() {
   const [mode, setMode] = useState('garage'); // 'garage' | 'race' | 'finished'
   const [selectedCarId, setSelectedCarId] = useState(RACING_CARS[0].id);
   const [weather, setWeather] = useState('sunny'); // 'sunny' | 'mist' | 'rain'
+  const [timeOfDay, setTimeOfDay] = useState('day'); // 'day' | 'night'
   const [cameraMode, setCameraMode] = useState('chase'); // 'chase' | 'hood' | 'cine'
   const [hud, setHud] = useState({ speed: 0, lap: 1, elapsed: 0 });
   const [finishTime, setFinishTime] = useState(null);
@@ -336,11 +403,16 @@ export default function MountainRacingView() {
       if (k === 'd' || k === 'arrowright') inputRef.current.right = false;
       if (k === ' ') inputRef.current.drift = false;
     };
+    const clearInputs = () => {
+      inputRef.current = { gas: false, brake: false, left: false, right: false, drift: false };
+    };
     window.addEventListener('keydown', down);
     window.addEventListener('keyup', up);
+    window.addEventListener('blur', clearInputs);
     return () => {
       window.removeEventListener('keydown', down);
       window.removeEventListener('keyup', up);
+      window.removeEventListener('blur', clearInputs);
     };
   }, [mode]);
 
@@ -462,11 +534,12 @@ export default function MountainRacingView() {
         }}
         camera={{ fov: 56, near: 0.4, far: 360 }}
       >
-        <MountainEnvironment weather={weather} />
+        <MountainEnvironment weather={weather} timeOfDay={timeOfDay} />
         <RacingSimulation
           carSpec={selectedCar}
           inputRef={inputRef}
           cameraMode={cameraMode}
+          timeOfDay={timeOfDay}
           stateRef={stateRef}
           onHudUpdate={setHud}
           onFinish={(sec) => {
@@ -487,6 +560,13 @@ export default function MountainRacingView() {
         </div>
 
         <div className="flex items-center gap-1.5 pointer-events-auto">
+          <button
+            onClick={() => { sound.click(); setTimeOfDay((t) => (t === 'day' ? 'night' : 'day')); }}
+            className="p-2 rounded-lg bg-black/75 border border-white/15 text-amber-300"
+            title="Toggle Day / Night"
+          >
+            {timeOfDay === 'night' ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
+          </button>
           <button
             onClick={cycleWeather}
             className="p-2 rounded-lg bg-black/75 border border-white/15 text-cyan-300"

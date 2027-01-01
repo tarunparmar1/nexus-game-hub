@@ -1,6 +1,11 @@
 // ============================================================================
-// MOUNTAIN FOREST HIGHWAY — CAR SPECS, TRACK SPLINE & OBSTACLE DATA
+// MOUNTAIN FOREST HIGHWAY — CAR SPECS, SHARED TRACK SPLINE & OBSTACLE DATA
 // ============================================================================
+import * as THREE from 'three';
+
+// Display speed multiplier: world units/sec * SPEED_TO_KMH = km/h
+// So maxSpeed 44 => ~158 km/h, accel 6.2 => 0-100 km/h in ~7.5s
+export const SPEED_TO_KMH = 3.6;
 
 export const RACING_CARS = [
   {
@@ -9,17 +14,17 @@ export const RACING_CARS = [
     subtitle: 'Apex Coupe',
     modelPath: '/models/cars/blue_car.glb',
     color: '#00d4ff',
-    stats: { speed: 84, accel: 90, handling: 72, stability: 62 },
-    physics: { maxSpeed: 64, accel: 38, brake: 48, turnRate: 2.35, grip: 5.5 }
+    stats: { speed: 86, accel: 88, handling: 76, stability: 72 },
+    physics: { maxSpeed: 44.5, accel: 11.2, brake: 24, reverseMax: 7.5, turnRate: 1.65, grip: 6.2 }
   },
   {
     id: 'offroad_beast',
     name: 'Off-Road Beast',
     subtitle: 'Alpine Rally SUV',
-    modelPath: null, // Stylized rugged rally SUV
+    modelPath: null, // Upgraded detailed rally SUV
     color: '#f59e0b',
-    stats: { speed: 68, accel: 74, handling: 94, stability: 96 },
-    physics: { maxSpeed: 54, accel: 32, brake: 44, turnRate: 2.75, grip: 7.5 }
+    stats: { speed: 74, accel: 76, handling: 94, stability: 96 },
+    physics: { maxSpeed: 39.0, accel: 9.8, brake: 22, reverseMax: 7.0, turnRate: 1.85, grip: 8.2 }
   },
   {
     id: 'hypercar',
@@ -27,8 +32,8 @@ export const RACING_CARS = [
     subtitle: 'V12 Stratos',
     modelPath: '/models/cars/car3.glb',
     color: '#ef4444',
-    stats: { speed: 98, accel: 92, handling: 70, stability: 68 },
-    physics: { maxSpeed: 74, accel: 42, brake: 52, turnRate: 2.2, grip: 5.2 }
+    stats: { speed: 96, accel: 92, handling: 74, stability: 70 },
+    physics: { maxSpeed: 47.0, accel: 12.6, brake: 26, reverseMax: 7.5, turnRate: 1.55, grip: 5.8 }
   }
 ];
 
@@ -49,6 +54,17 @@ export const TRACK_POINTS = [
 ];
 
 export const ROAD_HALF_WIDTH = 9.5;
+export const OFFROAD_MARGIN = 4.2; // Shoulder zone before guardrail bounce
+
+// Shared spline builder used by BOTH environment rendering & physics boundary checks
+export function buildTrackCurve() {
+  return new THREE.CatmullRomCurve3(
+    TRACK_POINTS.map(([x, y, z]) => new THREE.Vector3(x, y, z)),
+    true,
+    'catmullrom',
+    0.5
+  );
+}
 
 // Strategic roadside / track obstacles (never fully blocking the road)
 export const TRACK_OBSTACLES = [
