@@ -8,7 +8,7 @@ import React, { useMemo, useRef, useEffect } from 'react';
 import * as THREE from 'three';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Environment, Lightformer, Sky, Stars } from '@react-three/drei';
-import { buildTrackCurve, ROAD_HALF_WIDTH, TRACK_OBSTACLES } from './racingConfig';
+import { getTrackById, buildTrackCurve, ROAD_HALF_WIDTH } from './racingConfig';
 
 // Generate procedural PBR asphalt textures (diffuse, roughness, bump)
 function createAsphaltTextures() {
@@ -128,7 +128,7 @@ function createTerrainTexture() {
 }
 
 // Multi-tier Instanced Pine Forest (natural varied heights & canopy layers)
-function InstancedForest({ curve, count = 170 }) {
+function InstancedForest({ curve, count = 170, treeColor = '#1e492a' }) {
   const trunkRef = useRef();
   const c1Ref = useRef();
   const c2Ref = useRef();
@@ -199,7 +199,7 @@ function InstancedForest({ curve, count = 170 }) {
       </instancedMesh>
       <instancedMesh ref={c2Ref} args={[null, null, placements.length]} castShadow>
         <coneGeometry args={[2.5, 4.0, 8]} />
-        <meshStandardMaterial color="#1e492a" roughness={0.88} />
+        <meshStandardMaterial color={treeColor} roughness={0.88} />
       </instancedMesh>
       <instancedMesh ref={c3Ref} args={[null, null, placements.length]} castShadow>
         <coneGeometry args={[2.0, 3.6, 8]} />
@@ -293,7 +293,7 @@ function GuardrailPosts({ curve, segs = 68 }) {
 }
 
 // Surrounding Snow-Capped Alpine Peaks
-function MountainPeaks() {
+function MountainPeaks({ peakColor = '#48525c' }) {
   const peaks = useMemo(
     () => [
       { pos: [-68, 24, -105], r: 54, h: 68, col: '#48525c' },
@@ -312,7 +312,7 @@ function MountainPeaks() {
         <group key={i} position={m.pos}>
           <mesh receiveShadow>
             <coneGeometry args={[m.r, m.h, 9]} />
-            <meshStandardMaterial color={m.col} roughness={0.95} metalness={0.04} flatShading />
+            <meshStandardMaterial color={peakColor} roughness={0.95} metalness={0.04} flatShading />
           </mesh>
           <mesh position={[0, m.h * 0.31, 0]}>
             <coneGeometry args={[m.r * 0.39, m.h * 0.4, 9]} />
@@ -451,8 +451,9 @@ function RoadsideLamps({ curve, isNight, count = 18 }) {
   );
 }
 
-export default function MountainEnvironment({ weather = 'sunny', timeOfDay = 'day' }) {
-  const curve = useMemo(() => buildTrackCurve(), []);
+export default function MountainEnvironment({ weather = 'sunny', timeOfDay = 'day', trackId = 'mountain_forest' }) {
+  const track = useMemo(() => getTrackById(trackId), [trackId]);
+  const curve = useMemo(() => buildTrackCurve(track.points), [track]);
   const asphalt = useMemo(() => createAsphaltTextures(), []);
   const terrainTex = useMemo(() => createTerrainTexture(), []);
 
@@ -526,7 +527,7 @@ export default function MountainEnvironment({ weather = 'sunny', timeOfDay = 'da
   const isNight = timeOfDay === 'night';
   const isRain = weather === 'rain';
   const isMist = weather === 'mist';
-  const fogColor = isNight ? '#0a1122' : isRain ? '#415061' : isMist ? '#9fb1c4' : '#b8d4e8';
+  const fogColor = isNight ? '#0a1122' : isRain ? '#415061' : isMist ? '#9fb1c4' : track.fogDay;
   const fogFar = isMist ? 135 : isNight ? 185 : isRain ? 175 : 260;
 
   return (
@@ -580,7 +581,7 @@ export default function MountainEnvironment({ weather = 'sunny', timeOfDay = 'da
       {/* Textured Forest Terrain */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[70, -0.04, -40]} receiveShadow>
         <planeGeometry args={[560, 560]} />
-        <meshStandardMaterial map={terrainTex} roughness={0.96} metalness={0.02} />
+        <meshStandardMaterial map={terrainTex} color={track.groundColor} roughness={0.96} metalness={0.02} />
       </mesh>
 
       {/* PBR Asphalt Highway Surface */}
@@ -627,17 +628,17 @@ export default function MountainEnvironment({ weather = 'sunny', timeOfDay = 'da
       {/* Roadside Lamps (glow brightly in Night mode) */}
       <RoadsideLamps curve={curve} isNight={isNight} />
 
-      {/* Multi-tier Instanced Pine Forest */}
-      <InstancedForest curve={curve} count={170} />
+      {/* Multi-tier Instanced Forest */}
+      <InstancedForest curve={curve} count={170} treeColor={track.treeColor} />
 
       {/* Instanced Roadside Rocks */}
       <InstancedRocks curve={curve} count={48} />
 
-      {/* Alpine Snow Peaks */}
-      <MountainPeaks />
+      {/* Peaks */}
+      <MountainPeaks peakColor={track.peakColor} />
 
       {/* Strategic Track Obstacles (locked to road elevation so always visible) */}
-      {TRACK_OBSTACLES.map((obs) => {
+      {track.obstacles.map((obs) => {
         const samplePts = curve.getPoints(120);
         let bestY = 0;
         let bestD = Infinity;

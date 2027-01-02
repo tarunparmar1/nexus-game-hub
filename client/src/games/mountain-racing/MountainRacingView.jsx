@@ -16,7 +16,7 @@ import { useSocket } from '../../context/SocketContext';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../theme/ThemeContext';
 import { sound } from '../../utils/audio';
-import { RACING_CARS, TOTAL_LAPS, TRACK_OBSTACLES, ROAD_HALF_WIDTH, OFFROAD_MARGIN, SPEED_TO_KMH, buildTrackCurve } from './racingConfig';
+import { RACING_CARS, RACING_TRACKS, getTrackById, ROAD_HALF_WIDTH, OFFROAD_MARGIN, SPEED_TO_KMH, buildTrackCurve } from './racingConfig';
 import MountainEnvironment from './MountainEnvironment';
 import { LogOut, Camera, CloudRain, Sun, Moon, CloudFog, RotateCcw, Flag, Trophy, Play } from 'lucide-react';
 
@@ -147,11 +147,12 @@ function CarVisual({ car, braking = false }) {
   );
 }
 
-function RacingSimulation({ carSpec, inputRef, cameraMode, timeOfDay, roomPlayers = [], selfId = null, stateRef, onHudUpdate, onFinish }) {
+function RacingSimulation({ carSpec, trackId, totalLaps, countdown, inputRef, cameraMode, timeOfDay, roomPlayers = [], selfId = null, stateRef, onHudUpdate, onFinish }) {
   const { camera } = useThree();
   const carRef = useRef();
   const bodyRef = useRef();
-  const curve = React.useMemo(() => buildTrackCurve(), []);
+  const track = React.useMemo(() => getTrackById(trackId), [trackId]);
+  const curve = React.useMemo(() => buildTrackCurve(track.points), [track]);
   const trackSamples = React.useMemo(() => {
     const N = 200;
     const pts = [];
@@ -278,7 +279,7 @@ function RacingSimulation({ carSpec, inputRef, cameraMode, timeOfDay, roomPlayer
       }
 
       // Soft obstacle collision checks
-      for (const obs of TRACK_OBSTACLES) {
+      for (const obs of track.obstacles) {
         const d = Math.hypot(p.x - obs.x, p.z - obs.z);
         if (d < 2.6) {
           p.speed *= 0.45;
@@ -297,10 +298,11 @@ function RacingSimulation({ carSpec, inputRef, cameraMode, timeOfDay, roomPlayer
       }
       if (p.passedHalfway && p.z > -4 && p.z < 12 && Math.abs(p.x) < 16) {
         p.passedHalfway = false;
-        if (p.lap >= TOTAL_LAPS) {
+        if (p.lap >= totalLaps) {
           p.finished = true;
           sound.win?.();
-          onFinish((Date.now() - p.startTime) / 1000);
+          const sec = (Date.now() - p.startTime) / 1000;
+          onFinish(sec, 'YOU', aiConfigs.map((c, idx) => ({ name: c.name, progress: aiProgressRef.current[idx] })));
         } else {
           p.lap += 1;
           sound.click();
@@ -396,13 +398,14 @@ function RacingSimulation({ carSpec, inputRef, cameraMode, timeOfDay, roomPlayer
     aiConfigs.forEach((cfg, idx) => {
       const ref = aiRefs.current[idx];
       if (!ref) return;
-      if (!p.finished) {
+      if (!p.finished && countdown <= 0) {
         const nextT = aiProgressRef.current[idx] + cfg.speed * dt;
-        if (nextT >= 1.0) {
-          aiProgressRef.current[idx] = 1.0;
+        if (nextT >= totalLaps) {
+          aiProgressRef.current[idx] = totalLaps;
           p.finished = true;
           sound.lose?.();
-          onFinish((Date.now() - p.startTime) / 1000, cfg.name);
+          const sec = (Date.now() - p.startTime) / 1000;
+          onFinish(sec, cfg.name, aiConfigs.map((c, i) => ({ name: c.name, progress: aiProgressRef.current[i] })));
         } else {
           aiProgressRef.current[idx] = nextT;
         }
@@ -450,11 +453,29 @@ export default function MountainRacingView() {
 
   const [mode, setMode] = useState('garage'); // 'garage' | 'race' | 'finished'
   const [selectedCarId, setSelectedCarId] = useState(RACING_CARS[0].id);
+  const [selectedTrackId, setSelectedTrackId] = useState(RACING_TRACKS[0].id);
+  const [selectedLaps, setSelectedLaps] = useState(1);
+  const [raceCountdown, setRaceCountdown] = useState(0);
   const [weather, setWeather] = useState('sunny'); // 'sunny' | 'mist' | 'rain'
   const [timeOfDay, setTimeOfDay] = useState('day'); // 'day' | 'night'
   const [cameraMode, setCameraMode] = useState('chase'); // 'chase' | 'hood' | 'cine'
   const [hud, setHud] = useState({ speed: 0, lap: 1, elapsed: 0 });
   const [finishTime, setFinishTime] = useState(null);
+  const [winnerName, setWinnerName] = useState('YOU');
+  const [standings, setStandings] = useState([]);
+
+  // 3-2-1-GO countdown when entering race mode
+  useEffect(() => {
+    if (mode !== 'race' || raceCountdown <= 0) return;
+    const t = setTimeout(() => {
+      setRaceCountdown((c) => {
+        if (c > 1) sound.click();
+        else sound.win?.();
+        return c - 1;
+      });
+    }, 900);
+    return () => clearTimeout(t);
+  }, [mode, raceCountdown]);
 
   const selectedCar = RACING_CARS.find((c) => c.id === selectedCarId) || RACING_CARS[0];
   const inputRef = useRef({ gas: false, brake: false, left: false, right: false, drift: false });
@@ -584,10 +605,55 @@ export default function MountainRacingView() {
                   </div>
                 ))}
               </div>
+              {/* Track Selector (4 Distinct Maps) */}
+              <div className="space-y-1.5">
+                <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Select Track</div>
+                <div className="grid grid-cols-2 gap-1.5">
+                  {RACING_TRACKS.map((t) => {
+                    const active = t.id === selectedTrackId;
+                    return (
+                      <button
+                        key={t.id}
+                        type="button"
+                        onClick={() => { sound.click(); setSelectedTrackId(t.id); }}
+                        className={`p-2 rounded-lg border text-left transition ${active ? 'scale-[1.01]' : 'opacity-75 hover:opacity-100'}`}
+                        style={{
+                          borderColor: active ? t.accent : '#1e293b',
+                          backgroundColor: active ? `${t.accent}20` : '#0b1020'
+                        }}
+                      >
+                        <div className="text-[10px] font-bold text-white truncate">{t.name}</div>
+                        <div className="text-[9px] text-slate-400 truncate">{t.subtitle}</div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Lap Count Selector */}
+              <div className="flex items-center justify-between gap-2 text-[10px]">
+                <span className="font-bold uppercase tracking-wider text-slate-400">Laps</span>
+                <div className="flex gap-1">
+                  {[1, 2, 3, 5].map((n) => (
+                    <button
+                      key={n}
+                      type="button"
+                      onClick={() => { sound.click(); setSelectedLaps(n); }}
+                      className={`px-2.5 py-1 rounded-md border font-bold ${
+                        selectedLaps === n
+                          ? 'bg-cyan-400 text-slate-950 border-cyan-300'
+                          : 'bg-slate-900 text-slate-300 border-slate-700'
+                      }`}
+                    >
+                      {n}
+                    </button>
+                  ))}
+                </div>
+              </div>
             </div>
 
             <button
-              onClick={() => { sound.win?.(); setMode('race'); }}
+              onClick={() => { sound.win?.(); setRaceCountdown(3); setMode('race'); }}
               className="pixel-btn w-full py-3 rounded-xl font-pixel text-xs font-bold uppercase text-slate-950 flex items-center justify-center gap-2"
               style={{ background: `linear-gradient(135deg, ${selectedCar.color}, ${theme.primary})` }}
             >
@@ -613,9 +679,12 @@ export default function MountainRacingView() {
         }}
         camera={{ fov: 56, near: 0.4, far: 360 }}
       >
-        <MountainEnvironment weather={weather} timeOfDay={timeOfDay} />
+        <MountainEnvironment weather={weather} timeOfDay={timeOfDay} trackId={selectedTrackId} />
         <RacingSimulation
           carSpec={selectedCar}
+          trackId={selectedTrackId}
+          totalLaps={selectedLaps}
+          countdown={raceCountdown}
           inputRef={inputRef}
           cameraMode={cameraMode}
           timeOfDay={timeOfDay}
@@ -623,18 +692,36 @@ export default function MountainRacingView() {
           selfId={user?.id || null}
           stateRef={stateRef}
           onHudUpdate={setHud}
-          onFinish={(sec) => {
+          onFinish={(sec, winner = 'YOU', botList = []) => {
             setFinishTime(sec);
+            setWinnerName(winner);
+            const rows = [
+              { name: winner === 'YOU' ? (user?.username || 'You') : winner, time: `${sec.toFixed(2)}s`, isWinner: true },
+              ...(winner !== 'YOU' ? [{ name: user?.username || 'You', time: 'Racing...', isWinner: false }] : []),
+              ...botList
+                .filter((b) => b.name !== winner)
+                .map((b) => ({ name: b.name, time: `${Math.min(99, Math.round((b.progress / selectedLaps) * 100))}%`, isWinner: false }))
+            ];
+            setStandings(rows);
             setMode('finished');
           }}
         />
       </Canvas>
 
+      {/* Pre-Race 3-2-1-GO Countdown Overlay */}
+      {mode === 'race' && raceCountdown > 0 && (
+        <div className="absolute inset-0 z-30 flex items-center justify-center pointer-events-none">
+          <div className="font-pixel text-6xl sm:text-8xl text-amber-400 drop-shadow-[0_0_24px_rgba(245,158,11,0.9)] animate-pulse">
+            {raceCountdown}
+          </div>
+        </div>
+      )}
+
       {/* Top HUD */}
       <div className="absolute top-3 left-3 right-3 z-20 flex items-center justify-between gap-2 pointer-events-none">
         <div className="px-3 py-1.5 rounded-xl bg-black/75 border border-white/15 flex items-center gap-3 font-mono text-xs font-bold text-white pointer-events-auto">
           <span className="flex items-center gap-1 text-cyan-300">
-            <Flag className="w-3.5 h-3.5" /> LAP {hud.lap}/{TOTAL_LAPS}
+            <Flag className="w-3.5 h-3.5" /> LAP {hud.lap}/{selectedLaps}
           </span>
           <span>{hud.elapsed.toFixed(1)}s</span>
           <span className="text-amber-300">{hud.speed} KM/H</span>
@@ -731,9 +818,27 @@ export default function MountainRacingView() {
         <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/80 backdrop-blur-md p-4">
           <div className="w-full max-w-md rounded-2xl border-2 border-cyan-400/60 bg-[#0b1020] p-6 text-center space-y-4">
             <Trophy className="w-12 h-12 text-amber-400 mx-auto" />
-            <h2 className="font-pixel text-xl text-white">RACE COMPLETE!</h2>
-            <div className="text-sm text-slate-300">
+            <h2 className="font-pixel text-xl text-white">{winnerName === 'YOU' ? 'YOU WIN!' : `${winnerName} WINS!`}</h2>
+            <div className="text-xs text-slate-300">
               {selectedCar.name} • <span className="font-mono font-bold text-cyan-300">{finishTime?.toFixed(2)}s</span>
+            </div>
+            {/* Race Standings Table */}
+            <div className="w-full rounded-xl border border-slate-700 bg-black/40 overflow-hidden text-left text-xs">
+              <div className="grid grid-cols-12 px-3 py-1.5 bg-slate-900 text-[10px] font-bold uppercase text-slate-400">
+                <span className="col-span-2">#</span>
+                <span className="col-span-7">Driver</span>
+                <span className="col-span-3 text-right">Time</span>
+              </div>
+              {standings.map((row, idx) => (
+                <div
+                  key={`${row.name}_${idx}`}
+                  className={`grid grid-cols-12 px-3 py-2 border-t border-slate-800 ${row.isWinner ? 'text-amber-300 font-bold bg-amber-500/10' : 'text-slate-200'}`}
+                >
+                  <span className="col-span-2">{idx + 1}</span>
+                  <span className="col-span-7 truncate">{row.name}</span>
+                  <span className="col-span-3 text-right font-mono">{row.time}</span>
+                </div>
+              ))}
             </div>
             <div className="flex gap-2.5">
               <button
