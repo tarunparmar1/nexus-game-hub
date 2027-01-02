@@ -10,7 +10,7 @@ export const GAME_CONFIG = {
   wordle: { minPlayers: 2, maxPlayers: 2, isTeam: false, hasDuration: true, hasRounds: false },
   tanks: { minPlayers: 2, maxPlayers: 2, isTeam: false, hasDuration: false, hasRounds: true },
   snake: { minPlayers: 2, maxPlayers: 2, isTeam: false, hasDuration: false, hasRounds: true },
-  racing: { minPlayers: 2, maxPlayers: 2, isTeam: false, hasDuration: false, hasRounds: true },
+  racing: { minPlayers: 2, maxPlayers: 8, isTeam: false, hasDuration: false, hasRounds: true },
   rocket_league: { minPlayers: 2, maxPlayers: 8, isTeam: true, hasDuration: true, hasRounds: false, defaultDuration: 300 },
   robot_arena: { minPlayers: 2, maxPlayers: 8, isTeam: false, hasDuration: true, hasRounds: false, defaultDuration: 300 },
   air_hockey: { minPlayers: 2, maxPlayers: 4, isTeam: false, hasDuration: true, hasRounds: false, defaultDuration: 180 },

@@ -59,7 +59,7 @@ export const GAMES = [
     title: 'Mountain Racing 3D',
     subtitle: 'Forest Highway',
     genre: '3D Arcade Racing (1–8P)',
-    previewImage: '/images/games/mountain_racing.svg',
+    previewImage: '/images/games/mountain_racing.png',
     players: '1–8 Players • 1 Lap',
     is3D: true,
     maxPlayers: 8,
@@ -775,7 +775,7 @@ export default function LobbyView({ onOverlayChange = null }) {
 
                 {/* Right Column: Arena, Duration, Rules, Privacy */}
                 <div className="space-y-2.5 min-w-0">
-                  {activeCreateGame.is3D && (
+                  {activeCreateGame.is3D && activeCreateGame.id !== 'racing' && (
                     <div>
                       <label className="block text-[11px] font-bold uppercase tracking-wider text-gray-300 mb-1">
                         Arena Theme
