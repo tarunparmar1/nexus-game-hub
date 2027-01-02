@@ -7,7 +7,7 @@ import { sound } from '../utils/audio';
 import { Trophy, Swords, ArrowRight, RotateCcw } from 'lucide-react';
 
 export default function GameOverModal() {
-  const { gameOverData, dismissGameOver, currentRoom, startGame } = useSocket();
+  const { gameOverData, dismissGameOver, currentRoom, startGame, gameType } = useSocket();
   const { user } = useAuth();
   const { theme } = useTheme();
 
@@ -26,7 +26,9 @@ export default function GameOverModal() {
     }
   }, [gameOverData, user]);
 
-  if (!gameOverData) return null;
+  // Mountain Racing 3D manages its own complete Summary Table & Victory/Defeat screen
+  // after ALL racers finish, so never interrupt an active 3D race with the legacy modal.
+  if (!gameOverData || gameType === 'racing') return null;
 
   const isTeam = gameOverData.mode === 'team';
   const isFFA = gameOverData.mode === 'ffa';

@@ -173,6 +173,31 @@ export default function LobbyView({ onOverlayChange = null }) {
   const [joinPasswordInput, setJoinPasswordInput] = useState('');
   const [joinError, setJoinError] = useState('');
   const [garageOpen, setGarageOpen] = useState(false);
+  const [activeCategory, setActiveCategory] = useState('All');
+
+  const CATEGORIES = ['All', 'Racing', 'Shooting', 'Strategy', 'Board Games', 'Multiplayer', 'Sports', 'Casual'];
+  const GAME_CATEGORY_MAP = {
+    rocket_league: ['Sports', 'Multiplayer'],
+    robot_arena: ['Shooting', 'Multiplayer'],
+    racing: ['Racing', 'Multiplayer'],
+    air_hockey: ['Sports', 'Casual', 'Multiplayer'],
+    ludo: ['Board Games', 'Strategy', 'Casual'],
+    connect4: ['Strategy', 'Board Games', 'Casual'],
+    battleship: ['Strategy', 'Casual'],
+    snake: ['Casual', 'Multiplayer']
+  };
+  const GAME_BADGE_MAP = {
+    racing: { label: 'NEW', bg: '#00F5D4', fg: '#090B12' },
+    rocket_league: { label: 'TRENDING', bg: '#FF3864', fg: '#FFFFFF' },
+    robot_arena: { label: 'POPULAR', bg: '#FFD166', fg: '#090B12' },
+    ludo: { label: 'NEW', bg: '#00F5D4', fg: '#090B12' },
+    air_hockey: { label: 'POPULAR', bg: '#FFD166', fg: '#090B12' }
+  };
+  const filteredGames =
+    activeCategory === 'All'
+      ? GAMES
+      : GAMES.filter((g) => (GAME_CATEGORY_MAP[g.id] || []).includes(activeCategory));
+  const onlineCount = (publicRooms || []).reduce((acc, r) => acc + (r.playersCount || 0), 0);
 
   // Tell App when Garage or Create Room modal is open so Navbar/Footer stay hidden
   useEffect(() => {
@@ -265,292 +290,375 @@ export default function LobbyView({ onOverlayChange = null }) {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-10">
-      {/* Hero Welcome Banner */}
-      <div
-        className="p-8 sm:p-12 rounded-3xl border relative overflow-hidden shadow-2xl"
-        style={{
-          background: `linear-gradient(135deg, ${theme.bgSecondary}, ${theme.bgCard})`,
-          borderColor: theme.border
-        }}
-      >
-        <div className="relative z-10 max-w-2xl space-y-4">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider border"
-            style={{
-              backgroundColor: `${theme.primary}15`,
-              borderColor: `${theme.primary}40`,
-              color: theme.primary
-            }}
-          >
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>Next-Gen Multiplayer Game Hub</span>
+    <div className="min-h-screen bg-[#090B12] text-white">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-12">
+        {/* HERO SECTION — Solid Flat Arcade Colors (Zero Gradients) */}
+        <section className="rounded-3xl bg-[#111522] border-2 border-[#232B42] p-6 sm:p-10 lg:p-12 relative overflow-hidden">
+          {/* Decorative Solid Pixel Corner Squares */}
+          <div className="hidden sm:grid grid-cols-3 gap-2 absolute top-6 right-6 opacity-90 pointer-events-none">
+            <span className="w-4 h-4 bg-[#00F5D4]" />
+            <span className="w-4 h-4 bg-[#171C2B] border border-[#2C3552]" />
+            <span className="w-4 h-4 bg-[#FF3864]" />
+            <span className="w-4 h-4 bg-[#171C2B] border border-[#2C3552]" />
+            <span className="w-4 h-4 bg-[#FFD166]" />
+            <span className="w-4 h-4 bg-[#00F5D4]" />
           </div>
 
-          <h1 className="text-3xl sm:text-5xl font-black font-['Chakra_Petch'] tracking-tight leading-none">
-            COMPETE. STRATEGIZE. <br />
-            <span
-              className="bg-clip-text text-transparent bg-gradient-to-r"
-              style={{
-                backgroundImage: `linear-gradient(90deg, ${theme.primary}, ${theme.secondary})`
-              }}
-            >
-              DOMINATE THE ARENA.
-            </span>
-          </h1>
-
-          <p className="text-sm sm:text-base text-gray-300">
-            Jump into real-time online multiplayer with instant matchmaking, create private or public groups, or challenge intelligent AI bots anytime.
-          </p>
-
-          <div className="pt-2 flex flex-wrap items-center gap-3">
-            <button
-              onClick={() => { sound.click(); setGarageOpen(true); }}
-              className="pixel-btn px-5 py-3 rounded-lg font-pixel font-bold text-slate-950 text-xs uppercase tracking-wider flex items-center gap-2 cursor-pointer"
-              style={{
-                background: `linear-gradient(135deg, ${theme.primary}, ${theme.secondary})`
-              }}
-            >
-              <Car className="w-4 h-4" />
-              <span>3D Cyber Garage</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Decorative Grid Glow */}
-        <div
-          className="absolute -right-20 -bottom-20 w-96 h-96 rounded-full blur-3xl opacity-20 pointer-events-none"
-          style={{ backgroundColor: theme.primary }}
-        />
-        <div
-          className="absolute right-40 -top-20 w-80 h-80 rounded-full blur-3xl opacity-15 pointer-events-none"
-          style={{ backgroundColor: theme.secondary }}
-        />
-      </div>
-
-      {/* Featured Games Grid */}
-      <div>
-        <div className="flex items-center justify-between mb-6">
-          <div>
-            <h2 className="text-2xl font-black font-['Chakra_Petch']">Featured Multiplayer Games</h2>
-            <p className="text-xs text-gray-400">Choose a game to play online or create a customized room group</p>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {GAMES.map((game) => {
-            const GameIcon = GAME_ICON_MAP[game.id] || Gamepad2;
-            return (
-            <div
-              key={game.id}
-              className="arcade-card rounded-3xl overflow-hidden flex flex-col justify-between relative group"
-            >
-              {/* Preview Banner */}
-              <div className="relative h-40 sm:h-44 w-full overflow-hidden bg-slate-950 border-b-2 border-slate-800">
-                {game.previewImage ? (
-                  <img
-                    src={game.previewImage}
-                    alt={`${game.title} preview`}
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  />
-                ) : (
-                  <div className={`w-full h-full arcade-grid-bg bg-gradient-to-br ${game.bgGradient}`} />
-                )}
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0b1020] via-[#0b1020]/30 to-transparent" />
-                <div className="absolute bottom-3 left-4 right-4 flex items-center gap-3">
-                  <div
-                    className="w-10 h-10 rounded-lg flex items-center justify-center border-2 shrink-0"
-                    style={{
-                      backgroundColor: 'rgba(6, 9, 19, 0.88)',
-                      borderColor: game.accentColor,
-                      color: game.accentColor
-                    }}
-                  >
-                    <GameIcon className="w-5 h-5" strokeWidth={2.2} />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <h3 className="text-lg sm:text-xl font-bold font-['Chakra_Petch'] text-white tracking-wide group-hover:text-cyan-300 transition truncate">
-                        {game.title}
-                      </h3>
-                      {game.is3D && (
-                        <span
-                          className="font-pixel text-[9px] font-bold uppercase px-1.5 py-0.5 border-2"
-                          style={{
-                            backgroundColor: '#060913',
-                            borderColor: game.accentColor,
-                            color: game.accentColor
-                          }}
-                        >
-                          3D
-                        </span>
-                      )}
-                    </div>
-                    <span className="text-[11px] font-medium text-slate-300 truncate block">
-                      {game.subtitle ? `${game.subtitle} • ` : ''}{game.genre}
-                    </span>
-                  </div>
-                </div>
+          <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div className="lg:col-span-8 space-y-5">
+              {/* Status Pills */}
+              <div className="flex flex-wrap items-center gap-2.5">
+                <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#171C2B] border border-[#00F5D4] text-[#00F5D4] text-[11px] font-bold uppercase tracking-wider">
+                  <span className="w-2 h-2 rounded-full bg-[#00F5D4] animate-pulse" />
+                  <span>Live Gaming</span>
+                </span>
+                <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#171C2B] border border-[#2C3552] text-[#FFD166] text-[11px] font-bold uppercase tracking-wider">
+                  <Users className="w-3.5 h-3.5" />
+                  <span>{onlineCount} Online Players</span>
+                </span>
               </div>
 
-              {/* Body */}
-              <div className="p-5 flex-1 flex flex-col justify-between gap-4">
-                <p className="text-xs text-slate-300 leading-relaxed">
-                  {game.description}
-                </p>
+              <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black font-['Chakra_Petch'] tracking-tight leading-[1.02] text-white">
+                YOUR WORLD. <br />
+                <span className="text-[#00F5D4]">YOUR GAMES.</span> <br />
+                <span className="text-[#FF3864]">YOUR ARENA.</span>
+              </h1>
 
-                <div className="flex items-center gap-2 text-[11px] font-semibold text-slate-400">
-                  <Users className="w-3.5 h-3.5 text-cyan-400" strokeWidth={2} />
-                  <span>{game.players}</span>
-                </div>
+              <p className="text-sm sm:text-base text-[#9299AA] max-w-xl leading-relaxed">
+                Enter the ultimate gaming universe. Challenge friends, compete with players and become a legend.
+              </p>
 
-                {/* Action Buttons */}
-                <div className="pt-3 border-t-2 border-slate-800 flex items-center gap-2.5">
+              <div className="pt-1 flex flex-wrap items-center gap-3">
+                <button
+                  onClick={() => handleQuickMatch('racing')}
+                  className="px-6 py-3 rounded-xl bg-[#00F5D4] hover:bg-[#00d8bb] text-[#090B12] font-pixel text-xs font-bold uppercase tracking-wider flex items-center gap-2 transition cursor-pointer"
+                >
+                  <Play className="w-4 h-4 fill-current" />
+                  <span>Play Now</span>
+                </button>
+                <a
+                  href="#pick-your-game"
+                  className="px-6 py-3 rounded-xl bg-[#171C2B] hover:bg-[#20273b] border-2 border-[#FF3864] text-white font-pixel text-xs font-bold uppercase tracking-wider flex items-center gap-2 transition"
+                >
+                  <Gamepad2 className="w-4 h-4 text-[#FF3864]" />
+                  <span>Explore Games</span>
+                </a>
+                <button
+                  onClick={() => { sound.click(); setGarageOpen(true); }}
+                  className="px-4 py-3 rounded-xl bg-[#171C2B] hover:bg-[#20273b] border-2 border-[#2C3552] text-[#FFD166] font-pixel text-[11px] font-bold uppercase tracking-wider flex items-center gap-2 transition cursor-pointer"
+                >
+                  <Car className="w-4 h-4" />
+                  <span>3D Garage</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Hero Arcade Cabinet Preview Tile */}
+            <div className="hidden lg:flex lg:col-span-4 flex-col gap-3">
+              <div className="rounded-2xl bg-[#171C2B] border-2 border-[#00F5D4] p-3 overflow-hidden">
+                <img
+                  src="/images/games/mountain_racing.png"
+                  alt="Mountain Racing 3D"
+                  className="w-full h-40 object-cover rounded-xl"
+                />
+                <div className="pt-3 flex items-center justify-between">
+                  <div>
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-[#00F5D4]">Featured Track</div>
+                    <div className="text-sm font-black font-['Chakra_Petch'] text-white">Mountain Racing 3D</div>
+                  </div>
                   <button
-                    onClick={() => handleQuickMatch(game.id)}
-                    className="pixel-btn flex-1 py-2.5 rounded-lg font-pixel text-[11px] font-bold text-slate-950 uppercase tracking-wider flex items-center justify-center gap-2"
-                    style={{
-                      background: `linear-gradient(135deg, ${theme.primary}, ${theme.secondary})`
-                    }}
+                    onClick={() => handleQuickMatch('racing')}
+                    className="px-3 py-1.5 rounded-lg bg-[#FF3864] text-white text-[11px] font-bold uppercase cursor-pointer"
                   >
-                    <Play className="w-3.5 h-3.5 fill-current" />
-                    <span>Play</span>
-                  </button>
-
-                  <button
-                    onClick={() => handleOpenCreateModal(game.id)}
-                    className="pixel-btn px-3.5 py-2.5 rounded-lg bg-slate-900 text-[11px] font-bold text-slate-100 flex items-center gap-1.5 hover:bg-slate-800"
-                  >
-                    <Plus className="w-4 h-4" />
-                    <span>Room</span>
+                    Race
                   </button>
                 </div>
               </div>
             </div>
-            );
-          })}
-        </div>
-      </div>
+          </div>
+        </section>
 
-      {/* Featured 3D Arenas Strip */}
-      <div>
-        <div className="flex items-center gap-2 mb-4">
-          <MapPin className="w-4 h-4 text-cyan-400" strokeWidth={2.2} />
-          <h2 className="text-xl font-bold font-['Chakra_Petch'] tracking-wide text-white uppercase">
-            Featured Battlefields
-          </h2>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          {FEATURED_MAPS.map((m) => (
-            <button
-              key={m.id}
-              onClick={() => handleQuickMatch('robot_arena')}
-              className="arcade-card rounded-2xl overflow-hidden text-left group relative aspect-video"
-            >
-              <img
-                src={m.image}
-                alt={m.name}
-                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#060913] via-[#060913]/35 to-transparent" />
-              <div className="absolute bottom-3 left-3.5 right-3.5 flex items-end justify-between">
-                <div>
-                  <div
-                    className="text-[10px] font-bold uppercase tracking-widest"
-                    style={{ color: m.accent }}
-                  >
-                    {m.tag}
-                  </div>
-                  <div className="text-sm font-bold font-['Chakra_Petch'] text-white">
-                    {m.name}
-                  </div>
-                </div>
-                <ArrowRight className="w-4 h-4 text-slate-300 group-hover:translate-x-1 transition-transform" />
-              </div>
-            </button>
-          ))}
-        </div>
-      </div>
+        {/* GAMING CATEGORIES */}
+        <section className="space-y-4">
+          <div className="flex flex-wrap items-center gap-2">
+            {CATEGORIES.map((cat) => {
+              const active = activeCategory === cat;
+              return (
+                <button
+                  key={cat}
+                  onClick={() => { sound.click(); setActiveCategory(cat); }}
+                  className={`px-4 py-2 rounded-xl border-2 text-xs font-bold uppercase tracking-wider transition cursor-pointer ${
+                    active
+                      ? 'bg-[#00F5D4] border-[#00F5D4] text-[#090B12]'
+                      : 'bg-[#171C2B] border-[#242C42] text-[#9299AA] hover:text-white hover:border-[#00F5D4]'
+                  }`}
+                >
+                  {cat}
+                </button>
+              );
+            })}
+          </div>
+        </section>
 
-      {/* Live Public Groups / Arenas */}
-      <div
-        className="p-6 rounded-3xl border shadow-xl"
-        style={{ backgroundColor: `${theme.bgCard}cc`, borderColor: theme.border }}
-      >
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-          <div className="flex items-center gap-2.5">
-            <Radio className="w-5 h-5 text-emerald-400 animate-pulse" />
+        {/* FEATURED GAMES SECTION */}
+        <section id="pick-your-game" className="space-y-6">
+          <div className="flex items-end justify-between gap-3">
             <div>
-              <h3 className="text-lg font-black font-['Chakra_Petch']">Open Public Arenas</h3>
-              <p className="text-xs text-gray-400">Join an existing room, enter a private code, or create your own</p>
+              <span className="text-[11px] font-bold uppercase tracking-widest text-[#FFD166]">Arcade Collection</span>
+              <h2 className="text-2xl sm:text-3xl font-black font-['Chakra_Petch'] text-white tracking-wide">
+                PICK YOUR GAME
+              </h2>
             </div>
+            <span className="text-xs font-semibold text-[#9299AA]">
+              {filteredGames.length} {filteredGames.length === 1 ? 'Game' : 'Games'}
+            </span>
           </div>
 
-          <form onSubmit={handleJoinByCode} className="flex items-center gap-2">
-            <input
-              type="text"
-              placeholder="Room Code"
-              value={joinCodeInput}
-              onChange={(e) => setJoinCodeInput(e.target.value.toUpperCase())}
-              maxLength={6}
-              className="w-28 px-3 py-2 rounded-xl border bg-black/40 text-xs font-mono uppercase text-white focus:outline-none"
-              style={{ borderColor: theme.border }}
-            />
-            <button
-              type="submit"
-              className="px-3.5 py-2 rounded-xl border text-xs font-bold transition hover:bg-white/10"
-              style={{ borderColor: theme.border, color: theme.primary }}
-            >
-              Join Code
-            </button>
-          </form>
-        </div>
-        {joinError && <p className="text-xs text-rose-400 mb-3 font-semibold">{joinError}</p>}
-
-        {publicRooms.length === 0 ? (
-          <div className="py-12 text-center space-y-2 border border-dashed rounded-2xl" style={{ borderColor: theme.border }}>
-            <Users className="w-8 h-8 text-gray-500 mx-auto" />
-            <p className="text-gray-400 text-sm font-semibold">No open rooms waiting right now</p>
-            <p className="text-gray-500 text-xs">Create a group above or click "Play Online" to start matchmaking!</p>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            {publicRooms.map((room) => {
-              const matchedGame = GAMES.find(g => g.id === room.gameType);
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {filteredGames.map((game) => {
+              const GameIcon = GAME_ICON_MAP[game.id] || Gamepad2;
+              const badge = GAME_BADGE_MAP[game.id];
               return (
                 <div
-                  key={room.code}
-                  className="p-4 rounded-2xl border flex items-center justify-between transition hover:border-white/20"
-                  style={{ backgroundColor: `${theme.bgSecondary}80`, borderColor: theme.border }}
+                  key={game.id}
+                  className="rounded-2xl bg-[#171C2B] border-2 border-[#242C42] hover:border-[#00F5D4] overflow-hidden flex flex-col justify-between transition-all duration-200 hover:-translate-y-1 group"
                 >
-                  <div className="space-y-1">
-                    <div className="text-xs font-black uppercase" style={{ color: theme.primary }}>
-                      {matchedGame?.title || room.gameType}
-                    </div>
-                    <div className="font-bold text-sm text-white truncate max-w-[150px]">
-                      {room.name}
-                    </div>
-                    <div className="text-[11px] text-gray-400 flex items-center gap-1">
-                      <span>Host: {room.host} • {room.playersCount}/{room.maxPlayers || 2} Players</span>
-                      {room.hasPassword && <Lock className="w-3 h-3 text-amber-400" strokeWidth={2.2} />}
-                    </div>
+                  {/* Thumbnail */}
+                  <div className="relative h-44 w-full overflow-hidden bg-[#090B12] border-b-2 border-[#242C42]">
+                    {game.previewImage ? (
+                      <img
+                        src={game.previewImage}
+                        alt={`${game.title} preview`}
+                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      />
+                    ) : (
+                      <div className="w-full h-full bg-[#111522] flex items-center justify-center">
+                        <GameIcon className="w-12 h-12 text-[#00F5D4]" />
+                      </div>
+                    )}
+                    {badge && (
+                      <span
+                        className="absolute top-3 left-3 px-2.5 py-1 rounded-md text-[10px] font-black uppercase tracking-wider"
+                        style={{ backgroundColor: badge.bg, color: badge.fg }}
+                      >
+                        {badge.label}
+                      </span>
+                    )}
+                    {game.is3D && (
+                      <span className="absolute top-3 right-3 px-2 py-1 rounded-md bg-[#090B12] border border-[#00F5D4] text-[#00F5D4] text-[10px] font-black uppercase">
+                        3D
+                      </span>
+                    )}
                   </div>
 
-                  <button
-                    onClick={() => handleJoinPublicRoom(room.code, room.hasPassword, room.status === 'in_game')}
-                    className="px-3.5 py-2 rounded-xl text-xs font-bold text-black shadow-md transition hover:scale-105 shrink-0"
-                    style={{
-                      background: room.status === 'in_game'
-                        ? 'linear-gradient(135deg, #a855f7, #00f0ff)'
-                        : `linear-gradient(135deg, ${theme.primary}, ${theme.secondary})`
-                    }}
-                  >
-                    {room.status === 'in_game' ? 'Watch' : 'Join'}
-                  </button>
+                  {/* Card Body */}
+                  <div className="p-5 flex-1 flex flex-col justify-between gap-4">
+                    <div className="space-y-2">
+                      <div className="flex items-center gap-2.5">
+                        <div className="w-9 h-9 rounded-lg bg-[#111522] border border-[#2C3552] flex items-center justify-center text-[#00F5D4] shrink-0">
+                          <GameIcon className="w-4 h-4" />
+                        </div>
+                        <div className="min-w-0">
+                          <h3 className="text-lg font-black font-['Chakra_Petch'] text-white truncate">
+                            {game.title}
+                          </h3>
+                          <span className="text-[11px] font-semibold text-[#9299AA] block truncate">
+                            {game.genre}
+                          </span>
+                        </div>
+                      </div>
+                      <p className="text-xs text-[#9299AA] leading-relaxed line-clamp-2">
+                        {game.description}
+                      </p>
+                    </div>
+
+                    <div className="space-y-3">
+                      <div className="flex items-center gap-2 text-[11px] font-semibold text-[#FFD166]">
+                        <Users className="w-3.5 h-3.5" />
+                        <span>{game.players}</span>
+                      </div>
+
+                      <div className="pt-3 border-t border-[#242C42] flex items-center gap-2">
+                        <button
+                          onClick={() => handleQuickMatch(game.id)}
+                          className="flex-1 py-2.5 rounded-xl bg-[#00F5D4] hover:bg-[#00d8bb] text-[#090B12] font-pixel text-[11px] font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 transition cursor-pointer"
+                        >
+                          <Play className="w-3.5 h-3.5 fill-current" />
+                          <span>Play</span>
+                        </button>
+                        <button
+                          onClick={() => handleOpenCreateModal(game.id)}
+                          className="px-3.5 py-2.5 rounded-xl bg-[#111522] hover:bg-[#20273b] border border-[#2C3552] text-white text-[11px] font-bold flex items-center gap-1 transition cursor-pointer"
+                        >
+                          <Plus className="w-3.5 h-3.5" />
+                          <span>Room</span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               );
             })}
           </div>
-        )}
+        </section>
+
+        {/* FEATURED 3D BATTLEFIELDS */}
+        <section className="space-y-4">
+          <div className="flex items-center gap-2">
+            <MapPin className="w-4 h-4 text-[#FF3864]" />
+            <h2 className="text-xl font-black font-['Chakra_Petch'] tracking-wide text-white uppercase">
+              Featured Battlefields
+            </h2>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            {FEATURED_MAPS.map((m) => (
+              <button
+                key={m.id}
+                onClick={() => handleQuickMatch('robot_arena')}
+                className="rounded-2xl bg-[#171C2B] border-2 border-[#242C42] hover:border-[#FF3864] overflow-hidden text-left group transition cursor-pointer"
+              >
+                <img
+                  src={m.image}
+                  alt={m.name}
+                  className="w-full h-36 object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+                <div className="p-3.5 flex items-center justify-between">
+                  <div>
+                    <div className="text-[10px] font-bold uppercase tracking-widest text-[#FFD166]">
+                      {m.tag}
+                    </div>
+                    <div className="text-sm font-black font-['Chakra_Petch'] text-white">
+                      {m.name}
+                    </div>
+                  </div>
+                  <ArrowRight className="w-4 h-4 text-[#00F5D4] group-hover:translate-x-1 transition-transform" />
+                </div>
+              </button>
+            ))}
+          </div>
+        </section>
+
+        {/* MULTIPLAYER ARENA SECTION */}
+        <section className="p-6 sm:p-8 rounded-3xl bg-[#111522] border-2 border-[#232B42] space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2 text-[#00F5D4] text-[11px] font-bold uppercase tracking-widest">
+                <Radio className="w-4 h-4 animate-pulse" />
+                <span>Live Multiplayer</span>
+              </div>
+              <h2 className="text-2xl sm:text-3xl font-black font-['Chakra_Petch'] text-white">
+                THE ARENA IS WAITING
+              </h2>
+              <p className="text-xs text-[#9299AA]">
+                Join an open room, enter a private code, or launch your own match.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                onClick={() => handleOpenCreateModal('racing')}
+                className="px-4 py-2.5 rounded-xl bg-[#FF3864] hover:bg-[#e12b54] text-white text-xs font-bold uppercase flex items-center gap-1.5 cursor-pointer"
+              >
+                <Plus className="w-4 h-4" />
+                <span>Create Room</span>
+              </button>
+              <form onSubmit={handleJoinByCode} className="flex items-center gap-2">
+                <input
+                  type="text"
+                  placeholder="CODE"
+                  value={joinCodeInput}
+                  onChange={(e) => setJoinCodeInput(e.target.value.toUpperCase())}
+                  maxLength={6}
+                  className="w-24 px-3 py-2.5 rounded-xl bg-[#171C2B] border-2 border-[#2C3552] text-xs font-mono uppercase text-white focus:outline-none focus:border-[#00F5D4]"
+                />
+                <button
+                  type="submit"
+                  className="px-3.5 py-2.5 rounded-xl bg-[#171C2B] border-2 border-[#00F5D4] text-[#00F5D4] text-xs font-bold uppercase cursor-pointer hover:bg-[#00F5D4] hover:text-[#090B12] transition"
+                >
+                  Join
+                </button>
+              </form>
+            </div>
+          </div>
+
+          {joinError && <p className="text-xs text-[#FF3864] font-semibold">{joinError}</p>}
+
+          {publicRooms.length === 0 ? (
+            <div className="py-10 text-center space-y-2 rounded-2xl bg-[#171C2B] border-2 border-dashed border-[#2C3552]">
+              <Users className="w-8 h-8 text-[#9299AA] mx-auto" />
+              <p className="text-white text-sm font-bold">No open rooms right now</p>
+              <p className="text-[#9299AA] text-xs">Create a room or click Play Now to jump straight into a match!</p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              {publicRooms.map((room) => {
+                const matchedGame = GAMES.find((g) => g.id === room.gameType);
+                return (
+                  <div
+                    key={room.code}
+                    className="p-4 rounded-2xl bg-[#171C2B] border-2 border-[#242C42] hover:border-[#00F5D4] flex items-center justify-between gap-2 transition"
+                  >
+                    <div className="space-y-1 min-w-0">
+                      <div className="text-[11px] font-black uppercase text-[#00F5D4] truncate">
+                        {matchedGame?.title || room.gameType}
+                      </div>
+                      <div className="font-bold text-sm text-white truncate">{room.name}</div>
+                      <div className="text-[11px] text-[#9299AA] flex items-center gap-1">
+                        <span>Host: {room.host} • {room.playersCount}/{room.maxPlayers || 2}P</span>
+                        {room.hasPassword && <Lock className="w-3 h-3 text-[#FFD166]" />}
+                      </div>
+                    </div>
+                    <button
+                      onClick={() => handleJoinPublicRoom(room.code, room.hasPassword, room.status === 'in_game')}
+                      className="px-3.5 py-2 rounded-xl text-xs font-bold uppercase shrink-0 cursor-pointer"
+                      style={{
+                        backgroundColor: room.status === 'in_game' ? '#FFD166' : '#00F5D4',
+                        color: '#090B12'
+                      }}
+                    >
+                      {room.status === 'in_game' ? 'Watch' : 'Join'}
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </section>
+
+        {/* WHY PLAY HERE */}
+        <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          {[
+            { title: 'Play with Friends', desc: 'Private room codes & instant invites', color: '#00F5D4' },
+            { title: 'Multiple Modes', desc: '3D Racing, FPS, Car Ball & Board Games', color: '#FF3864' },
+            { title: 'Competitive Ranks', desc: 'Global leaderboards & skill Elo', color: '#FFD166' },
+            { title: 'Real-Time Play', desc: 'Low-latency live multiplayer rooms', color: '#00F5D4' }
+          ].map((item) => (
+            <div
+              key={item.title}
+              className="p-5 rounded-2xl bg-[#171C2B] border-2 border-[#242C42] space-y-1.5"
+            >
+              <div className="w-8 h-1 rounded-full" style={{ backgroundColor: item.color }} />
+              <div className="text-sm font-black font-['Chakra_Petch'] text-white">{item.title}</div>
+              <div className="text-xs text-[#9299AA]">{item.desc}</div>
+            </div>
+          ))}
+        </section>
+
+        {/* CALL TO ACTION */}
+        <section className="p-8 sm:p-10 rounded-3xl bg-[#171C2B] border-2 border-[#00F5D4] text-center space-y-4">
+          <h2 className="text-2xl sm:text-4xl font-black font-['Chakra_Petch'] text-white tracking-wide">
+            READY TO <span className="text-[#00F5D4]">LEVEL UP?</span>
+          </h2>
+          <p className="text-xs sm:text-sm text-[#9299AA] max-w-md mx-auto">
+            Pick a game, invite your squad, and climb the arcade ranks right now.
+          </p>
+          <button
+            onClick={() => handleQuickMatch('rocket_league')}
+            className="px-7 py-3 rounded-xl bg-[#FFD166] hover:bg-[#f2c250] text-[#090B12] font-pixel text-xs font-bold uppercase tracking-wider cursor-pointer transition"
+          >
+            Start Playing
+          </button>
+        </section>
       </div>
 
       {/* Matchmaking Queue Modal (When searching for players) */}

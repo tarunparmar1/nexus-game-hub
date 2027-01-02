@@ -10,7 +10,7 @@
 
 import React, { Suspense, useState, useRef, useEffect } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { OrbitControls, useGLTF, Environment, Lightformer } from '@react-three/drei';
+import { OrbitControls, useGLTF, Environment, Lightformer, ContactShadows } from '@react-three/drei';
 import * as THREE from 'three';
 import { useSocket } from '../../context/SocketContext';
 import { useAuth } from '../../context/AuthContext';
@@ -23,10 +23,16 @@ import { LogOut, Camera, CloudRain, Sun, Moon, CloudFog, RotateCcw, Flag, Trophy
 function StylizedOffRoadSUV({ color = '#f59e0b', braking = false }) {
   return (
     <group>
-      {/* Lower rugged body */}
+      {/* Lower rugged body — Clear Coat metallic car paint */}
       <mesh position={[0, 0.72, 0]} castShadow receiveShadow>
         <boxGeometry args={[2.08, 0.82, 4.18]} />
-        <meshStandardMaterial color={color} metalness={0.55} roughness={0.28} />
+        <meshPhysicalMaterial
+          color={color}
+          metalness={0.65}
+          roughness={0.22}
+          clearcoat={1.0}
+          clearcoatRoughness={0.08}
+        />
       </mesh>
       {/* Front bumper & skid plate */}
       <mesh position={[0, 0.45, -2.08]} castShadow>
@@ -106,8 +112,19 @@ function GLBPreviewCar({ path }) {
         child.castShadow = true;
         child.receiveShadow = true;
         if (child.material && child.material.isMeshStandardMaterial) {
-          child.material = child.material.clone();
-          child.material.envMapIntensity = 1.35;
+          const orig = child.material;
+          child.material = new THREE.MeshPhysicalMaterial({
+            color: orig.color,
+            map: orig.map || null,
+            normalMap: orig.normalMap || null,
+            roughnessMap: orig.roughnessMap || null,
+            metalnessMap: orig.metalnessMap || null,
+            metalness: Math.max(orig.metalness, 0.55),
+            roughness: Math.min(orig.roughness, 0.28),
+            clearcoat: 1.0,
+            clearcoatRoughness: 0.08,
+            envMapIntensity: 1.45
+          });
         }
       }
     });
@@ -222,7 +239,10 @@ function RacingSimulation({ carSpec, trackId, totalLaps, countdown, inputRef, ca
     const inp = inputRef.current;
     const spec = carSpec.physics;
 
-    if (!p.finished) {
+    if (countdown > 0) {
+      p.speed = 0;
+      p.startTime = Date.now();
+    } else if (!p.finished) {
       const { sample, dist } = findNearestSample(p.x, p.z);
       const isOffRoad = dist > ROAD_HALF_WIDTH;
 
@@ -278,31 +298,73 @@ function RacingSimulation({ carSpec, trackId, totalLaps, countdown, inputRef, ca
         p.shake = Math.max(p.shake, 0.22);
       }
 
-      // Soft obstacle collision checks
+      // Solid obstacle collision checks (cones, barriers, logs, rocks)
       for (const obs of track.obstacles) {
+        const hitRadius = obs.type === 'barrier' ? 2.9 : obs.type === 'log' ? 2.7 : 2.3;
         const d = Math.hypot(p.x - obs.x, p.z - obs.z);
-        if (d < 2.6) {
-          p.speed *= 0.45;
-          p.shake = 0.45;
+        if (d < hitRadius) {
+          p.speed *= 0.42;
+          p.shake = Math.max(p.shake, 0.45);
           sound.crash?.();
           const nx = d > 0.01 ? (p.x - obs.x) / d : 1;
           const nz = d > 0.01 ? (p.z - obs.z) / d : 0;
-          p.x = obs.x + nx * 2.8;
-          p.z = obs.z + nz * 2.8;
+          p.x = obs.x + nx * (hitRadius + 0.25);
+          p.z = obs.z + nz * (hitRadius + 0.25);
         }
       }
 
-      // Track halfway & lap finish detection
-      if (p.z < -105) {
+      // Real-world Car-to-Car collision physics (mutual deflection, yaw bump & bot lane reaction)
+      for (let i = 0; i < aiRefs.current.length; i++) {
+        const botObj = aiRefs.current[i];
+        if (!botObj) continue;
+        const bx = botObj.position.x;
+        const bz = botObj.position.z;
+        const dx = p.x - bx;
+        const dz = p.z - bz;
+        const d = Math.hypot(dx, dz);
+        const minDist = 2.75;
+        if (d < minDist && d > 0.001) {
+          const nx = dx / d;
+          const nz = dz / d;
+          const overlap = minDist - d;
+          // Separate player and push bot lane sideways for realistic two-car reaction
+          p.x += nx * (overlap * 0.65 + 0.15);
+          p.z += nz * (overlap * 0.65 + 0.15);
+          if (aiLaneOffsetsRef.current[i] !== undefined) {
+            aiLaneOffsetsRef.current[i] = THREE.MathUtils.clamp(
+              aiLaneOffsetsRef.current[i] - nx * 1.4,
+              -3.2,
+              3.2
+            );
+          }
+          // Subtle yaw kick based on side of impact
+          const sideSign = Math.sin(p.yaw) * nz - Math.cos(p.yaw) * nx >= 0 ? 1 : -1;
+          p.yaw += sideSign * 0.065;
+          p.speed *= 0.82;
+          p.shake = Math.max(p.shake, 0.36);
+          sound.crash?.();
+        }
+      }
+
+      // Track halfway & strict FULL-CAR crossing of the End Line (z = 0, full body past z = -2.1)
+      if (p.z < -85) {
         p.passedHalfway = true;
       }
-      if (p.passedHalfway && p.z > -4 && p.z < 12 && Math.abs(p.x) < 16) {
+      const CAR_HALF_LEN = 2.1;
+      if (p.passedHalfway && p.z < -CAR_HALF_LEN && p.z > -18 && Math.abs(p.x) < ROAD_HALF_WIDTH + 2) {
         p.passedHalfway = false;
         if (p.lap >= totalLaps) {
           p.finished = true;
-          sound.win?.();
           const sec = (Date.now() - p.startTime) / 1000;
-          onFinish(sec, 'YOU', aiConfigs.map((c, idx) => ({ name: c.name, progress: aiProgressRef.current[idx] })));
+          if (!finishOrderRef.current.some((r) => r.isSelf)) {
+            finishOrderRef.current.push({ id: 'self', name: 'YOU', time: sec, isSelf: true });
+          }
+          const isFirst = finishOrderRef.current.length === 1;
+          if (isFirst) sound.win?.(); else sound.click();
+          if (finishOrderRef.current.length >= 1 + aiConfigs.length && !allFinishedFiredRef.current) {
+            allFinishedFiredRef.current = true;
+            onFinish([...finishOrderRef.current]);
+          }
         } else {
           p.lap += 1;
           sound.click();
@@ -366,31 +428,47 @@ function RacingSimulation({ carSpec, trackId, totalLaps, countdown, inputRef, ca
     hudTimerRef.current += dt;
     if (hudTimerRef.current >= 0.1) {
       hudTimerRef.current = 0;
+      const myEntry = finishOrderRef.current.find((r) => r.isSelf);
       onHudUpdate({
         speed: Math.round(Math.abs(p.speed) * SPEED_TO_KMH),
         lap: p.lap,
-        elapsed: (Date.now() - p.startTime) / 1000
+        elapsed: myEntry ? myEntry.time : (Date.now() - p.startTime) / 1000,
+        waitingForOthers: p.finished && !allFinishedFiredRef.current,
+        finishedRank: myEntry ? finishOrderRef.current.indexOf(myEntry) + 1 : null,
+        totalRacers: 1 + aiConfigs.length,
+        finishedCount: finishOrderRef.current.length
       });
     }
   });
 
   const isNight = timeOfDay === 'night';
 
-  // Render ONLY the exact opponents/bots present in the room lobby
+  // Show ONLY the exact opponents/bots added in the room lobby (zero hardcoded bots)
   const aiRefs = useRef([]);
   const aiConfigs = React.useMemo(() => {
     const others = (roomPlayers || []).filter((p) => p.id !== selfId);
-    const lanes = [-3.2, 3.2, 5.5, -5.5, -1.6, 1.6, 4.2];
+    const lanes = [-3.6, 3.6, -6.2, 6.2, -1.9, 1.9, 4.8];
     return others.map((p, idx) => ({
       id: p.id || `bot_${idx}`,
       name: p.username || `Bot ${idx + 1}`,
       car: RACING_CARS[(idx + 1) % RACING_CARS.length],
-      t: 0.01,
+      t: 0.016 + idx * 0.004,
       lane: lanes[idx % lanes.length],
-      speed: 0.052 + (idx % 3) * 0.005
+      speed: 0.048 + (idx % 3) * 0.005
     }));
   }, [roomPlayers, selfId]);
-  const aiProgressRef = useRef(aiConfigs.map((a) => a.t));
+  const aiProgressRef = useRef([]);
+  const aiFinishedRef = useRef([]);
+  const aiLaneOffsetsRef = useRef([]);
+  const finishOrderRef = useRef([]);
+  const allFinishedFiredRef = useRef(false);
+
+  // Sync ref arrays whenever aiConfigs length changes
+  useEffect(() => {
+    aiProgressRef.current = aiConfigs.map((a) => a.t);
+    aiFinishedRef.current = aiConfigs.map(() => false);
+    aiLaneOffsetsRef.current = aiConfigs.map(() => 0);
+  }, [aiConfigs]);
 
   useFrame((_, rawDelta) => {
     const dt = Math.min(0.05, rawDelta);
@@ -398,23 +476,36 @@ function RacingSimulation({ carSpec, trackId, totalLaps, countdown, inputRef, ca
     aiConfigs.forEach((cfg, idx) => {
       const ref = aiRefs.current[idx];
       if (!ref) return;
-      if (!p.finished && countdown <= 0) {
-        const nextT = aiProgressRef.current[idx] + cfg.speed * dt;
-        if (nextT >= totalLaps) {
+      const tVal = aiProgressRef.current[idx] ?? cfg.t;
+      if (countdown <= 0 && !aiFinishedRef.current[idx]) {
+        const nextT = tVal + cfg.speed * dt;
+        // Require full lap + small margin past start/finish line
+        if (nextT >= totalLaps + 0.006) {
           aiProgressRef.current[idx] = totalLaps;
-          p.finished = true;
-          sound.lose?.();
+          aiFinishedRef.current[idx] = true;
           const sec = (Date.now() - p.startTime) / 1000;
-          onFinish(sec, cfg.name, aiConfigs.map((c, i) => ({ name: c.name, progress: aiProgressRef.current[i] })));
+          if (!finishOrderRef.current.some((r) => r.id === cfg.id)) {
+            finishOrderRef.current.push({ id: cfg.id, name: cfg.name, time: sec, isSelf: false });
+          }
+          if (finishOrderRef.current.length >= 1 + aiConfigs.length && !allFinishedFiredRef.current) {
+            allFinishedFiredRef.current = true;
+            onFinish([...finishOrderRef.current]);
+          }
         } else {
           aiProgressRef.current[idx] = nextT;
         }
       }
-      const t = aiProgressRef.current[idx] % 1;
+      const t = (aiProgressRef.current[idx] ?? cfg.t) % 1;
       const pt = curve.getPointAt(t);
       const tan = curve.getTangentAt(t).normalize();
       const side = new THREE.Vector3(-tan.z, 0, tan.x).normalize();
-      const pos = pt.clone().addScaledVector(side, cfg.lane);
+      // Smoothly recover bot lane offset after being bumped by player
+      aiLaneOffsetsRef.current[idx] = THREE.MathUtils.lerp(
+        aiLaneOffsetsRef.current[idx] || 0,
+        0,
+        Math.min(1, dt * 1.4)
+      );
+      const pos = pt.clone().addScaledVector(side, cfg.lane + (aiLaneOffsetsRef.current[idx] || 0));
       ref.position.set(pos.x, Math.max(0.05, pos.y + 0.05), pos.z);
       ref.rotation.y = Math.atan2(-tan.x, -tan.z);
     });
@@ -436,18 +527,30 @@ function RacingSimulation({ carSpec, trackId, totalLaps, countdown, inputRef, ca
         />
       </group>
 
-      {/* Rendered Bot / Opponent Cars */}
-      {aiConfigs.map((cfg, idx) => (
-        <group key={cfg.id} ref={(el) => { aiRefs.current[idx] = el; }}>
-          <CarVisual car={cfg.car} />
-        </group>
-      ))}
+      {/* Rendered Bot / Opponent Cars (positioned visibly on the starting grid from frame 0) */}
+      {aiConfigs.map((cfg, idx) => {
+        const pt = curve.getPointAt(cfg.t % 1);
+        const tan = curve.getTangentAt(cfg.t % 1).normalize();
+        const side = new THREE.Vector3(-tan.z, 0, tan.x).normalize();
+        const pos = pt.clone().addScaledVector(side, cfg.lane);
+        const yaw = Math.atan2(-tan.x, -tan.z);
+        return (
+          <group
+            key={cfg.id}
+            ref={(el) => { aiRefs.current[idx] = el; }}
+            position={[pos.x, Math.max(0.05, pos.y + 0.05), pos.z]}
+            rotation={[0, yaw, 0]}
+          >
+            <CarVisual car={cfg.car} />
+          </group>
+        );
+      })}
     </group>
   );
 }
 
 export default function MountainRacingView() {
-  const { currentRoom, leaveRoom } = useSocket();
+  const { currentRoom, gameState, leaveRoom } = useSocket();
   const { user } = useAuth();
   const { theme } = useTheme();
 
@@ -561,6 +664,7 @@ export default function MountainRacingView() {
               </mesh>
               <gridHelper args={[12, 16, selectedCar.color, '#1e293b']} />
               <CarVisual car={selectedCar} />
+              <ContactShadows position={[0, 0.01, 0]} opacity={0.65} scale={12} blur={2.2} far={4} />
               <OrbitControls autoRotate autoRotateSpeed={1.4} enablePan={false} maxPolarAngle={Math.PI / 2 - 0.05} />
             </Canvas>
           </div>
@@ -679,7 +783,7 @@ export default function MountainRacingView() {
         }}
         camera={{ fov: 56, near: 0.4, far: 360 }}
       >
-        <MountainEnvironment weather={weather} timeOfDay={timeOfDay} trackId={selectedTrackId} />
+        <MountainEnvironment key={selectedTrackId} weather={weather} timeOfDay={timeOfDay} trackId={selectedTrackId} />
         <RacingSimulation
           carSpec={selectedCar}
           trackId={selectedTrackId}
@@ -688,25 +792,36 @@ export default function MountainRacingView() {
           inputRef={inputRef}
           cameraMode={cameraMode}
           timeOfDay={timeOfDay}
-          roomPlayers={currentRoom?.players || []}
+          roomPlayers={gameState?.players?.length ? gameState.players : (currentRoom?.players || [])}
           selfId={user?.id || null}
           stateRef={stateRef}
           onHudUpdate={setHud}
-          onFinish={(sec, winner = 'YOU', botList = []) => {
-            setFinishTime(sec);
-            setWinnerName(winner);
-            const rows = [
-              { name: winner === 'YOU' ? (user?.username || 'You') : winner, time: `${sec.toFixed(2)}s`, isWinner: true },
-              ...(winner !== 'YOU' ? [{ name: user?.username || 'You', time: 'Racing...', isWinner: false }] : []),
-              ...botList
-                .filter((b) => b.name !== winner)
-                .map((b) => ({ name: b.name, time: `${Math.min(99, Math.round((b.progress / selectedLaps) * 100))}%`, isWinner: false }))
-            ];
-            setStandings(rows);
+          onFinish={(order = []) => {
+            const sorted = [...order].sort((a, b) => a.time - b.time);
+            const winner = sorted[0];
+            setFinishTime(winner?.time || 0);
+            setWinnerName(winner?.isSelf ? 'YOU' : (winner?.name || 'Winner'));
+            setStandings(
+              sorted.map((r, idx) => ({
+                name: r.isSelf ? (user?.username || 'You') : r.name,
+                time: `${r.time.toFixed(2)}s`,
+                isWinner: idx === 0
+              }))
+            );
             setMode('finished');
           }}
         />
       </Canvas>
+
+      {/* Waiting for Remaining Racers Banner */}
+      {mode === 'race' && hud.waitingForOthers && (
+        <div className="absolute top-16 left-1/2 -translate-x-1/2 z-30 px-4 py-2 rounded-xl bg-black/80 border border-amber-400/60 text-amber-300 text-xs font-bold flex items-center gap-2 pointer-events-none">
+          <Trophy className="w-4 h-4" />
+          <span>
+            Finished #{hud.finishedRank} ({hud.elapsed.toFixed(2)}s) • Waiting for racers ({hud.finishedCount}/{hud.totalRacers})
+          </span>
+        </div>
+      )}
 
       {/* Pre-Race 3-2-1-GO Countdown Overlay */}
       {mode === 'race' && raceCountdown > 0 && (

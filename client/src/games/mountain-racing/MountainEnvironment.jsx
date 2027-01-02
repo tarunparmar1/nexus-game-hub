@@ -7,7 +7,7 @@
 import React, { useMemo, useRef, useEffect } from 'react';
 import * as THREE from 'three';
 import { useFrame, useThree } from '@react-three/fiber';
-import { Environment, Lightformer, Sky, Stars } from '@react-three/drei';
+import { Environment, Lightformer, Sky, Stars, Clouds, Cloud } from '@react-three/drei';
 import { getTrackById, buildTrackCurve, ROAD_HALF_WIDTH } from './racingConfig';
 
 // Generate procedural PBR asphalt textures (diffuse, roughness, bump)
@@ -143,9 +143,9 @@ function InstancedForest({ curve, count = 170, treeColor = '#1e492a' }) {
       return (seed - 1) / 2147483646;
     };
 
-    for (let i = 0; i < count * 4 && arr.length < count; i++) {
-      const x = -70 + rand() * 290;
-      const z = -205 + rand() * 330;
+    for (let i = 0; i < count * 5 && arr.length < count; i++) {
+      const x = -210 + rand() * 470;
+      const z = -220 + rand() * 360;
       let tooClose = false;
       for (const p of samplePts) {
         if (Math.hypot(x - p.x, z - p.z) < ROAD_HALF_WIDTH + 6.0) {
@@ -292,31 +292,40 @@ function GuardrailPosts({ curve, segs = 68 }) {
   );
 }
 
-// Surrounding Snow-Capped Alpine Peaks
-function MountainPeaks({ peakColor = '#48525c' }) {
-  const peaks = useMemo(
-    () => [
-      { pos: [-68, 24, -105], r: 54, h: 68, col: '#48525c' },
-      { pos: [65, 28, -205], r: 68, h: 82, col: '#3e4752' },
-      { pos: [210, 26, -118], r: 58, h: 74, col: '#4e555e' },
-      { pos: [210, 20, 45], r: 52, h: 58, col: '#46505a' },
-      { pos: [55, 22, 138], r: 60, h: 64, col: '#3f4852' },
-      { pos: [-78, 20, 40], r: 54, h: 56, col: '#4b5563' }
-    ],
-    []
-  );
+// Surrounding Multi-Poly Peaks (guaranteed clear of ALL track roads)
+function MountainPeaks({ curve, peakColor = '#48525c' }) {
+  const peaks = useMemo(() => {
+    const raw = [
+      { pos: [-95, 28, -125], r: 52, h: 72 },
+      { pos: [65, 32, -235], r: 66, h: 86 },
+      { pos: [240, 30, -135], r: 58, h: 78 },
+      { pos: [235, 24, 55], r: 52, h: 62 },
+      { pos: [55, 26, 165], r: 60, h: 68 },
+      { pos: [-105, 24, 60], r: 54, h: 60 },
+      { pos: [-195, 28, -45], r: 58, h: 74 }
+    ];
+    const pts = curve.getPoints(80);
+    return raw.filter((m) => {
+      for (const p of pts) {
+        if (Math.hypot(m.pos[0] - p.x, m.pos[2] - p.z) < m.r + ROAD_HALF_WIDTH + 12) {
+          return false;
+        }
+      }
+      return true;
+    });
+  }, [curve]);
 
   return (
     <group>
       {peaks.map((m, i) => (
         <group key={i} position={m.pos}>
-          <mesh receiveShadow>
-            <coneGeometry args={[m.r, m.h, 9]} />
-            <meshStandardMaterial color={peakColor} roughness={0.95} metalness={0.04} flatShading />
+          <mesh receiveShadow castShadow>
+            <coneGeometry args={[m.r, m.h, 16]} />
+            <meshStandardMaterial color={peakColor} roughness={0.92} metalness={0.05} />
           </mesh>
           <mesh position={[0, m.h * 0.31, 0]}>
-            <coneGeometry args={[m.r * 0.39, m.h * 0.4, 9]} />
-            <meshStandardMaterial color="#e2e8f0" roughness={0.82} metalness={0.02} flatShading />
+            <coneGeometry args={[m.r * 0.39, m.h * 0.4, 16]} />
+            <meshStandardMaterial color="#e2e8f0" roughness={0.78} metalness={0.04} />
           </mesh>
         </group>
       ))}
@@ -549,6 +558,37 @@ export default function MountainEnvironment({ weather = 'sunny', timeOfDay = 'da
         />
       )}
 
+      {/* Drifting Volumetric-Style Clouds */}
+      <Clouds material={THREE.MeshBasicMaterial}>
+        <Cloud
+          position={[-40, 72, -110]}
+          bounds={[45, 8, 22]}
+          segments={18}
+          volume={16}
+          opacity={isNight ? 0.14 : isRain ? 0.55 : 0.42}
+          speed={0.12}
+          color={isNight ? '#334155' : isRain ? '#64748b' : '#f8fafc'}
+        />
+        <Cloud
+          position={[95, 78, -95]}
+          bounds={[50, 9, 24]}
+          segments={18}
+          volume={18}
+          opacity={isNight ? 0.14 : isRain ? 0.55 : 0.38}
+          speed={0.1}
+          color={isNight ? '#1e293b' : isRain ? '#475569' : '#f1f5f9'}
+        />
+        <Cloud
+          position={[60, 68, 40]}
+          bounds={[42, 7, 20]}
+          segments={16}
+          volume={14}
+          opacity={isNight ? 0.12 : isRain ? 0.5 : 0.34}
+          speed={0.08}
+          color={isNight ? '#334155' : isRain ? '#64748b' : '#e2e8f0'}
+        />
+      </Clouds>
+
       {/* Local HDR Environment Lighting for Metallic Car Reflections (No Network Fetch) */}
       <Environment resolution={128} frames={1}>
         <Lightformer intensity={isNight ? 0.65 : 2.2} position={[0, 12, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[30, 30, 1]} color={isNight ? '#334155' : '#dbeafe'} />
@@ -578,23 +618,45 @@ export default function MountainEnvironment({ weather = 'sunny', timeOfDay = 'da
         shadow-bias={-0.0005}
       />
 
-      {/* Textured Forest Terrain */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[70, -0.04, -40]} receiveShadow>
-        <planeGeometry args={[560, 560]} />
+      {/* Textured Forest Terrain (covers all 4 tracks cleanly) */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[20, -0.04, -40]} receiveShadow>
+        <planeGeometry args={[900, 900]} />
         <meshStandardMaterial map={terrainTex} color={track.groundColor} roughness={0.96} metalness={0.02} />
       </mesh>
 
-      {/* PBR Asphalt Highway Surface */}
+      {/* PBR Asphalt Highway Surface (weathered bump + wet-road reflection in rain) */}
       <mesh geometry={roadGeo} receiveShadow>
-        <meshStandardMaterial
+        <meshPhysicalMaterial
           map={asphalt.map}
           roughnessMap={asphalt.roughnessMap}
           bumpMap={asphalt.bumpMap}
-          bumpScale={0.045}
-          roughness={isRain ? 0.28 : 0.82}
-          metalness={isRain ? 0.42 : 0.08}
+          bumpScale={0.055}
+          roughness={isRain ? 0.16 : 0.78}
+          metalness={isRain ? 0.62 : 0.08}
+          clearcoat={isRain ? 0.9 : 0.0}
+          clearcoatRoughness={isRain ? 0.12 : 0.5}
         />
       </mesh>
+
+      {/* Checkered Start/Finish Line Strip at z = 0 */}
+      <group position={[0, 0.08, 0]}>
+        {Array.from({ length: 12 }).map((_, i) => {
+          const w = (ROAD_HALF_WIDTH * 2) / 12;
+          const x = -ROAD_HALF_WIDTH + w * (i + 0.5);
+          return (
+            <React.Fragment key={i}>
+              <mesh position={[x, 0, 0.55]} rotation={[-Math.PI / 2, 0, 0]}>
+                <planeGeometry args={[w, 1.1]} />
+                <meshStandardMaterial color={i % 2 === 0 ? '#f8fafc' : '#0f172a'} roughness={0.6} />
+              </mesh>
+              <mesh position={[x, 0, -0.55]} rotation={[-Math.PI / 2, 0, 0]}>
+                <planeGeometry args={[w, 1.1]} />
+                <meshStandardMaterial color={i % 2 === 1 ? '#f8fafc' : '#0f172a'} roughness={0.6} />
+              </mesh>
+            </React.Fragment>
+          );
+        })}
+      </group>
 
       {/* Start / Finish Gantry Arch */}
       <group position={[0, 0, 0]}>
@@ -634,8 +696,8 @@ export default function MountainEnvironment({ weather = 'sunny', timeOfDay = 'da
       {/* Instanced Roadside Rocks */}
       <InstancedRocks curve={curve} count={48} />
 
-      {/* Peaks */}
-      <MountainPeaks peakColor={track.peakColor} />
+      {/* Multi-Poly Peaks (cleared off all roads) */}
+      <MountainPeaks curve={curve} peakColor={track.peakColor} />
 
       {/* Strategic Track Obstacles (locked to road elevation so always visible) */}
       {track.obstacles.map((obs) => {
