@@ -13,6 +13,7 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls, useGLTF, Environment, Lightformer } from '@react-three/drei';
 import * as THREE from 'three';
 import { useSocket } from '../../context/SocketContext';
+import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../theme/ThemeContext';
 import { sound } from '../../utils/audio';
 import { RACING_CARS, TOTAL_LAPS, TRACK_OBSTACLES, ROAD_HALF_WIDTH, OFFROAD_MARGIN, SPEED_TO_KMH, buildTrackCurve } from './racingConfig';
@@ -146,7 +147,7 @@ function CarVisual({ car, braking = false }) {
   );
 }
 
-function RacingSimulation({ carSpec, inputRef, cameraMode, timeOfDay, stateRef, onHudUpdate, onFinish }) {
+function RacingSimulation({ carSpec, inputRef, cameraMode, timeOfDay, roomPlayers = [], selfId = null, stateRef, onHudUpdate, onFinish }) {
   const { camera } = useThree();
   const carRef = useRef();
   const bodyRef = useRef();
@@ -373,25 +374,40 @@ function RacingSimulation({ carSpec, inputRef, cameraMode, timeOfDay, stateRef, 
 
   const isNight = timeOfDay === 'night';
 
-  // AI / Opponent cars driving along the shared spline
+  // Render ONLY the exact opponents/bots present in the room lobby
   const aiRefs = useRef([]);
-  const aiConfigs = React.useMemo(
-    () => [
-      { id: 'bot_1', car: RACING_CARS[1], t: 0.015, lane: -3.2, speed: 0.068 },
-      { id: 'bot_2', car: RACING_CARS[2], t: 0.025, lane: 3.2, speed: 0.074 },
-      { id: 'bot_3', car: RACING_CARS[0], t: 0.008, lane: 5.5, speed: 0.062 }
-    ],
-    []
-  );
+  const aiConfigs = React.useMemo(() => {
+    const others = (roomPlayers || []).filter((p) => p.id !== selfId);
+    const lanes = [-3.2, 3.2, 5.5, -5.5, -1.6, 1.6, 4.2];
+    return others.map((p, idx) => ({
+      id: p.id || `bot_${idx}`,
+      name: p.username || `Bot ${idx + 1}`,
+      car: RACING_CARS[(idx + 1) % RACING_CARS.length],
+      t: 0.01,
+      lane: lanes[idx % lanes.length],
+      speed: 0.052 + (idx % 3) * 0.005
+    }));
+  }, [roomPlayers, selfId]);
   const aiProgressRef = useRef(aiConfigs.map((a) => a.t));
 
   useFrame((_, rawDelta) => {
     const dt = Math.min(0.05, rawDelta);
+    const p = physRef.current;
     aiConfigs.forEach((cfg, idx) => {
       const ref = aiRefs.current[idx];
       if (!ref) return;
-      aiProgressRef.current[idx] = (aiProgressRef.current[idx] + cfg.speed * dt) % 1;
-      const t = aiProgressRef.current[idx];
+      if (!p.finished) {
+        const nextT = aiProgressRef.current[idx] + cfg.speed * dt;
+        if (nextT >= 1.0) {
+          aiProgressRef.current[idx] = 1.0;
+          p.finished = true;
+          sound.lose?.();
+          onFinish((Date.now() - p.startTime) / 1000, cfg.name);
+        } else {
+          aiProgressRef.current[idx] = nextT;
+        }
+      }
+      const t = aiProgressRef.current[idx] % 1;
       const pt = curve.getPointAt(t);
       const tan = curve.getTangentAt(t).normalize();
       const side = new THREE.Vector3(-tan.z, 0, tan.x).normalize();
@@ -429,6 +445,7 @@ function RacingSimulation({ carSpec, inputRef, cameraMode, timeOfDay, stateRef, 
 
 export default function MountainRacingView() {
   const { currentRoom, leaveRoom } = useSocket();
+  const { user } = useAuth();
   const { theme } = useTheme();
 
   const [mode, setMode] = useState('garage'); // 'garage' | 'race' | 'finished'
@@ -602,6 +619,8 @@ export default function MountainRacingView() {
           inputRef={inputRef}
           cameraMode={cameraMode}
           timeOfDay={timeOfDay}
+          roomPlayers={currentRoom?.players || []}
+          selfId={user?.id || null}
           stateRef={stateRef}
           onHudUpdate={setHud}
           onFinish={(sec) => {

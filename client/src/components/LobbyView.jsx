@@ -60,7 +60,7 @@ export const GAMES = [
     subtitle: 'Forest Highway',
     genre: '3D Arcade Racing (1–8P)',
     previewImage: '/images/games/mountain_racing.svg',
-    players: '1–8 Players • 3 Laps',
+    players: '1–8 Players • 1 Lap',
     is3D: true,
     maxPlayers: 8,
     isTeam: false,

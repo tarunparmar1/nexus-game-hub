@@ -40,7 +40,7 @@ export const RACING_CARS = [
   }
 ];
 
-export const TOTAL_LAPS = 3;
+export const TOTAL_LAPS = 1;
 
 // Continuous mountain circuit loop waypoints (X, Y, Z)
 export const TRACK_POINTS = [

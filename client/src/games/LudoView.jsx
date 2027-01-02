@@ -100,21 +100,56 @@ const DICE_PIPS = {
   6: [0, 2, 3, 5, 6, 8]
 };
 
+const FACE_ROTATIONS = {
+  1: 'rotateX(0deg) rotateY(0deg)',
+  2: 'rotateX(0deg) rotateY(-90deg)',
+  3: 'rotateX(-90deg) rotateY(0deg)',
+  4: 'rotateX(90deg) rotateY(0deg)',
+  5: 'rotateX(0deg) rotateY(90deg)',
+  6: 'rotateX(0deg) rotateY(180deg)'
+};
+
 function DiceFace({ value, rolling, landed }) {
-  const pips = value ? (DICE_PIPS[value] || []) : [];
+  const faceNum = value && value >= 1 && value <= 6 ? value : 1;
+  const renderPips = (n) => {
+    const pips = DICE_PIPS[n] || [];
+    return (
+      <div className="w-full h-full grid grid-cols-3 grid-rows-3 p-1.5 gap-0.5">
+        {Array.from({ length: 9 }).map((_, i) => (
+          <div key={i} className="flex items-center justify-center">
+            {pips.includes(i) && (
+              <span className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-slate-900 shadow-inner" />
+            )}
+          </div>
+        ))}
+      </div>
+    );
+  };
+
+  const size = 56;
+  const half = size / 2;
+  const faceBase =
+    'absolute inset-0 rounded-xl bg-gradient-to-br from-white to-slate-200 border-2 border-slate-300 shadow-inner flex items-center justify-center backface-hidden';
+
   return (
-    <div
-      className={`w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-white border-2 border-slate-300 shadow-lg grid grid-cols-3 grid-rows-3 p-1.5 gap-0.5 transition-transform duration-150 ${
-        rolling ? 'animate-spin scale-110 border-amber-400' : landed ? 'scale-105' : 'scale-100'
-      }`}
-    >
-      {Array.from({ length: 9 }).map((_, i) => (
-        <div key={i} className="flex items-center justify-center">
-          {pips.includes(i) && (
-            <span className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-slate-900" />
-          )}
-        </div>
-      ))}
+    <div style={{ width: size, height: size, perspective: 420 }}>
+      <div
+        className="w-full h-full relative"
+        style={{
+          transformStyle: 'preserve-3d',
+          transition: rolling ? 'transform 0.14s linear' : 'transform 0.45s cubic-bezier(0.22, 1, 0.36, 1)',
+          transform: rolling
+            ? `rotateX(${faceNum * 135 + 180}deg) rotateY(${faceNum * 95 + 240}deg) scale(1.12)`
+            : `${FACE_ROTATIONS[faceNum]} scale(${landed ? 1.06 : 1})`
+        }}
+      >
+        <div className={faceBase} style={{ transform: `translateZ(${half}px)` }}>{renderPips(1)}</div>
+        <div className={faceBase} style={{ transform: `rotateY(90deg) translateZ(${half}px)` }}>{renderPips(2)}</div>
+        <div className={faceBase} style={{ transform: `rotateX(90deg) translateZ(${half}px)` }}>{renderPips(3)}</div>
+        <div className={faceBase} style={{ transform: `rotateX(-90deg) translateZ(${half}px)` }}>{renderPips(4)}</div>
+        <div className={faceBase} style={{ transform: `rotateY(-90deg) translateZ(${half}px)` }}>{renderPips(5)}</div>
+        <div className={faceBase} style={{ transform: `rotateY(180deg) translateZ(${half}px)` }}>{renderPips(6)}</div>
+      </div>
     </div>
   );
 }
@@ -297,6 +332,17 @@ export default function LudoView() {
   const canRoll = isMyTurn && gameState?.phase === 'roll' && !rollingAnim && !isAnimating;
   const validMoves = gameState?.validMoves || [];
 
+  // Auto-move when the player has exactly one valid token choice
+  useEffect(() => {
+    if (!isMyTurn || gameState?.phase !== 'move' || isAnimating || rollingAnim) return;
+    if (validMoves.length !== 1 || !socket || !currentRoom?.code) return;
+    const onlyTokenId = validMoves[0];
+    const t = setTimeout(() => {
+      socket.emit('ludo_move', { code: currentRoom.code, tokenId: onlyTokenId });
+    }, 350);
+    return () => clearTimeout(t);
+  }, [isMyTurn, gameState?.phase, isAnimating, rollingAnim, validMoves, socket, currentRoom?.code]);
+
   const tokensByCell = useMemo(() => {
     const map = new Map();
     for (const p of players) {
@@ -403,8 +449,8 @@ export default function LudoView() {
         <div
           className="aspect-square rounded-xl border-2 border-slate-700 bg-white overflow-hidden shadow-2xl grid shrink-0"
           style={{
-            width: 'min(calc(100dvh - 150px), calc(100dvw - 24px), 520px)',
-            height: 'min(calc(100dvh - 150px), calc(100dvw - 24px), 520px)',
+            width: 'min(calc(100dvh - 108px), calc(100dvw - 20px), 640px)',
+            height: 'min(calc(100dvh - 108px), calc(100dvw - 20px), 640px)',
             gridTemplateColumns: 'repeat(15, minmax(0, 1fr))',
             gridTemplateRows: 'repeat(15, minmax(0, 1fr))'
           }}
@@ -467,9 +513,17 @@ export default function LudoView() {
                     <Crown className="w-3 h-3 sm:w-4 sm:h-4 text-amber-400" />
                   )}
 
-                  {/* Render Tokens */}
+                  {/* Render Tokens (dynamically sized to fit cleanly inside one square) */}
                   {cellTokens.length > 0 && (
-                    <div className="absolute inset-0 flex flex-wrap items-center justify-center p-0.5 z-10">
+                    <div
+                      className={`absolute inset-0 z-10 p-[1px] ${
+                        cellTokens.length === 1
+                          ? 'flex items-center justify-center'
+                          : cellTokens.length <= 4
+                            ? 'grid grid-cols-2 place-items-center'
+                            : 'grid grid-cols-3 place-items-center'
+                      }`}
+                    >
                       {cellTokens.map((t, ti) => {
                         const isMoving = movingTokenKey === t.keyId;
                         const isFinished = t.status === 'FINISHED' || t.progress >= MAX_PROGRESS;
@@ -481,6 +535,13 @@ export default function LudoView() {
                           t.ownerId === user?.id &&
                           validMoves.includes(t.id);
 
+                        const sizeClass =
+                          cellTokens.length === 1
+                            ? 'w-[84%] h-[84%]'
+                            : cellTokens.length <= 4
+                              ? 'w-[86%] h-[86%]'
+                              : 'w-[90%] h-[90%]';
+
                         return (
                           <button
                             key={`${t.keyId}_${ti}`}
@@ -488,9 +549,7 @@ export default function LudoView() {
                             onClick={() => handleTokenClick(t)}
                             disabled={!selectable}
                             aria-label={`${t.color} token ${t.id + 1}`}
-                            className={`relative rounded-full border-2 border-white flex items-center justify-center transition-all duration-150 ${
-                              cellTokens.length > 1 ? 'w-3.5 h-3.5 sm:w-4 sm:h-4' : 'w-[84%] h-[84%]'
-                            } ${
+                            className={`relative rounded-full border border-white flex items-center justify-center transition-all duration-150 ${sizeClass} ${
                               isMoving
                                 ? 'scale-125 ring-2 ring-white z-20'
                                 : selectable
